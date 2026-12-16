@@ -18,6 +18,7 @@ published on 2026-12-16, vendored as tools/openapi/rest-2026-12.json.
 """
 import json
 import os
+import re
 import sys
 
 from dotenv import load_dotenv
@@ -46,6 +47,9 @@ def agent_id():
     agent = os.environ.get("RCS_AGENT_ID", "")
     if not agent:
         raise ValueError("RCS_AGENT_ID is not set")
+    # a phone number here would send SMS, so anything but a UUID is refused
+    if not re.fullmatch("[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}", agent.lower()):
+        raise ValueError("RCS_AGENT_ID must be the agent's UUID, not a phone number")
     return agent
 
 
@@ -71,17 +75,22 @@ def open_url(title, url, webview=None):
     return action
 
 
+def checked(one_card):
+    """The spec's limits on a card, held however the card was built."""
+    if units(one_card["title"]) > MAX_TITLE:
+        raise ValueError(f"a card title is at most {MAX_TITLE} characters")
+    if units(one_card.get("subtitle") or "") > MAX_SUBTITLE:
+        raise ValueError(f"a card subtitle is at most {MAX_SUBTITLE} characters")
+    return one_card
+
+
 def card(title, subtitle=None, media=None, actions=None):
     """One rich card: a title, with an optional subtitle, image and buttons."""
-    if units(title) > MAX_TITLE:
-        raise ValueError(f"a card title is at most {MAX_TITLE} characters")
-    if subtitle is not None and units(subtitle) > MAX_SUBTITLE:
-        raise ValueError(f"a card subtitle is at most {MAX_SUBTITLE} characters")
     out = {"title": title}
     for key, value in (("subtitle", subtitle), ("media", media), ("actions", actions)):
         if value:
             out[key] = value
-    return out
+    return checked(out)
 
 
 def carousel(cards, actions=None):
@@ -89,7 +98,7 @@ def carousel(cards, actions=None):
     suggestions under it."""
     if not 1 <= len(cards) <= MAX_CARDS:
         raise ValueError(f"a carousel holds 1 to {MAX_CARDS} cards")
-    content = {"type": "carousel", "cards": list(cards)}
+    content = {"type": "carousel", "cards": [checked(c) for c in cards]}
     if actions:
         if len(actions) > MAX_CAROUSEL_ACTIONS:
             raise ValueError(
@@ -123,7 +132,7 @@ def send_text(to, body, status_callback=None):
 
 def send_card(to, one_card, status_callback=None):
     """A single card is the card's own fields beside `type: card`."""
-    return send(to, content={"type": "card", **one_card},
+    return send(to, content={"type": "card", **checked(one_card)},
                 status_callback=status_callback)
 
 

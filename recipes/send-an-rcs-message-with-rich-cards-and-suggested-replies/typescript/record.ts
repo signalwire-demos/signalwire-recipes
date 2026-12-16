@@ -22,21 +22,42 @@ globalThis.fetch = (async (input: unknown, init?: RequestInit) => {
     path: url.pathname,
     body: typeof init?.body === "string" ? JSON.parse(init.body) : null,
   });
-  return new Response(JSON.stringify({ id: "msg-1", kind: "rcs", status: "queued" }), {
+  return new Response(JSON.stringify({ id: "msg-" + captured.length, kind: "rcs",
+                                       status: "queued" }), {
     status: 201, headers: { "content-type": "application/json" },
   });
 }) as typeof fetch;
 
 const recipe = await import("./index.js");
 const { reply, openUrl, card } = recipe;
+// every card and action is rebuilt through the helpers, so a helper that
+// refused or reshaped a valid value would show in the captured bodies
+const built = (c: import("./index.js").Card) => card(c.title, {
+  subtitle: c.subtitle, media: c.media,
+  actions: c.actions?.map((a) =>
+    a.type === "url" ? openUrl(a.title, a.url, a.webview) : reply(a.title)),
+});
 
-await recipe.sendText(plan.to, plan.text);
-await recipe.sendCard(plan.to, card(plan.card.title, plan.card), plan.callback);
-await recipe.sendCarousel(
-  plan.to, plan.cards.map((c) => card(c.title, c)), [reply("Talk to a person")]);
+const returned = [
+  await recipe.sendText(plan.to, plan.text),
+  await recipe.sendCard(plan.to, built(plan.card), plan.callback),
+  await recipe.sendCarousel(plan.to, plan.cards.map(built), [reply("Talk to a person")]),
+] as Array<{ id: string }>;
 // a body of exactly the maximum, counted in UTF-16 units, is sent
 await recipe.sendText(plan.to, "\u{1F600}".repeat(recipe.MAX_BODY / 2));
 const sent = captured.length;
+
+// values exactly at a limit are built without complaint
+let atLimits = true;
+try {
+  const full = card("t".repeat(recipe.MAX_TITLE),
+                    { subtitle: "s".repeat(recipe.MAX_SUBTITLE) });
+  recipe.carousel(Array(recipe.MAX_CARDS).fill(full),
+                  Array(recipe.MAX_CAROUSEL_ACTIONS).fill(reply("x")));
+  for (const view of recipe.WEBVIEWS) openUrl("Open", "https://example.com", view);
+} catch {
+  atLimits = false;
+}
 
 const one = card("One");
 const attempts: Record<string, () => unknown> = {
@@ -45,6 +66,11 @@ const attempts: Record<string, () => unknown> = {
   longBody: () => recipe.sendText(plan.to, "\u{1F600}".repeat(recipe.MAX_BODY / 2 + 1)),
   longTitle: () => card("t".repeat(recipe.MAX_TITLE + 1)),
   longSubtitle: () => card("One", { subtitle: "s".repeat(recipe.MAX_SUBTITLE + 1) }),
+  // a card built by hand is held to the same limits as one from card()
+  rawLongTitle: () =>
+    recipe.sendCard(plan.to, { title: "t".repeat(recipe.MAX_TITLE + 1) }),
+  rawCarouselTitle: () => recipe.sendCarousel(
+    plan.to, [{ title: "t".repeat(recipe.MAX_TITLE + 1) }]),
   noCards: () => recipe.sendCarousel(plan.to, []),
   tooManyCards: () =>
     recipe.sendCarousel(plan.to, Array(recipe.MAX_CARDS + 1).fill(one)),
@@ -64,7 +90,9 @@ const attemptAll = async (set: Record<string, () => unknown>) => {
   }
 };
 await attemptAll(attempts);
-// with no agent ID there is no RCS sender, so nothing is sent
+// a phone number in from would send SMS, and no agent ID sends nothing
+process.env["RCS_AGENT_ID"] = "+15551230199";
+await attemptAll({ phoneAgent: () => recipe.sendText(plan.to, plan.text) });
 delete process.env["RCS_AGENT_ID"];
 await attemptAll({ noAgent: () => recipe.sendText(plan.to, plan.text) });
 
@@ -73,6 +101,7 @@ const ascii = (json: string) => json.replace(
   /[\u0080-\uffff]/g, (c) => "\\u" + c.charCodeAt(0).toString(16).padStart(4, "0"));
 console.log(ascii(JSON.stringify({
   captured: captured.slice(0, sent), afterRefusals: captured.length - sent, refused,
+  returned: returned.map((r) => r.id), atLimits,
   limits: { body: recipe.MAX_BODY, title: recipe.MAX_TITLE,
             subtitle: recipe.MAX_SUBTITLE, cards: recipe.MAX_CARDS,
             carouselActions: recipe.MAX_CAROUSEL_ACTIONS, webviews: recipe.WEBVIEWS },

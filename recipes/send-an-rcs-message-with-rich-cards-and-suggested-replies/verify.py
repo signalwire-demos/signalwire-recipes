@@ -12,8 +12,8 @@ schema: the RCS variant of the request, the `content` variant its `type`
 selects, and the action variant each suggestion's `type` selects. Every key
 must be documented, every required key present, every enum value and length
 within the schema's. The limits the helpers refuse at are read from the spec
-and compared, and nine requests past them, plus one with no agent ID, send
-nothing. The TypeScript surface is held to the same bodies and refusals.
+and compared, values exactly at them are built, and thirteen requests past
+them, or with a phone number or nothing as the agent ID, send nothing. The TypeScript surface is held to the same bodies and refusals.
 Expected values live here, not in the code under test.
 
 The spec is the REST spec as published on 2026-12-16, vendored as
@@ -59,8 +59,10 @@ EXPECTED = [
      "content": {"type": "carousel", "cards": [CARD, RETURNS], "actions": UNDER}},
     {"to": TO, "from": AGENT, "body": FULL},
 ]
-REFUSALS = ("both", "neither", "longBody", "longTitle", "longSubtitle", "noCards",
-            "tooManyCards", "tooManyActions", "badWebview", "noAgent")
+REFUSALS = ("both", "neither", "longBody", "longTitle", "longSubtitle", "rawLongTitle",
+            "rawCarouselTitle", "noCards", "tooManyCards", "tooManyActions",
+            "badWebview", "phoneAgent", "noAgent")
+JSON_TYPES = {"string": str, "number": (int, float), "integer": int, "boolean": bool}
 
 
 def units(text):
@@ -78,6 +80,7 @@ def conforms(spec, node, value, where):
                 return conforms(spec, variant, value, where)
         raise AssertionError(f"{where}: no variant has type {value.get('type')!r}")
     if "properties" in node:
+        assert isinstance(value, dict), f"{where}: not an object"
         unknown = set(value) - set(node["properties"])
         assert not unknown, f"{where}: undocumented {sorted(unknown)}"
         missing = set(node.get("required", [])) - set(value)
@@ -85,9 +88,14 @@ def conforms(spec, node, value, where):
         for key, item in value.items():
             conforms(spec, node["properties"][key], item, f"{where}.{key}")
     elif node.get("type") == "array":
+        assert isinstance(value, list), f"{where}: not an array"
         for i, item in enumerate(value):
             conforms(spec, node["items"], item, f"{where}[{i}]")
     else:
+        kind = JSON_TYPES.get(node.get("type"))
+        if kind:
+            assert isinstance(value, kind) and not (
+                kind is not bool and isinstance(value, bool)), f"{where}: not {node['type']}"
         if "enum" in node:
             assert value in node["enum"], f"{where}: {value!r} not in {node['enum']}"
         if "maxLength" in node:
@@ -98,16 +106,18 @@ def main():
     V.sdk_banner()
     import app as recipe
 
-    rec = V.record_everything(recipe.client, V.Recorder())
-    recipe.send_text(TO, TEXT)
-    recipe.send_card(TO, recipe.card(CARD["title"], CARD["subtitle"], CARD["media"],
-                                     [recipe.reply("Track it"),
-                                      recipe.open_url("View order",
-                                                      "https://example.com/orders/1042",
-                                                      "half")]), CALLBACK)
-    recipe.send_carousel(TO, [CARD, recipe.card("Start a return",
-                                                actions=[recipe.reply("Return an item")])],
-                         [recipe.reply("Talk to a person")])
+    # each helper hands back the platform's answer, the message it created
+    answers = [{"id": f"msg-{n}", "kind": "rcs", "status": "queued"} for n in (1, 2, 3)]
+    rec = V.record_everything(recipe.client, V.Recorder(responses=list(answers)))
+    shipped = recipe.card(CARD["title"], CARD["subtitle"], CARD["media"],
+                          [recipe.reply("Track it"),
+                           recipe.open_url("View order", "https://example.com/orders/1042",
+                                           "half")])
+    returns = recipe.card("Start a return", actions=[recipe.reply("Return an item")])
+    got = [recipe.send_text(TO, TEXT),
+           recipe.send_card(TO, shipped, CALLBACK),
+           recipe.send_carousel(TO, [shipped, returns], [recipe.reply("Talk to a person")])]
+    assert got == answers, got
     recipe.send_text(TO, FULL)
     assert [(c["method"], c["path"]) for c in rec.calls] == [("POST", PATH)] * 4, rec.calls
     for sent, expected in zip(rec.calls, EXPECTED):
@@ -153,21 +163,32 @@ def main():
     assert "rcs" in V._deref(spec, created["properties"]["kind"])["enum"]
     assert "read" in schemas["Message.MessageStatus"]["enum"]
 
+    # values exactly at a limit are built; one past it is refused below
+    full = recipe.card("t" * LIMITS["title"], "s" * LIMITS["subtitle"])
+    recipe.carousel([full] * LIMITS["cards"],
+                    [recipe.reply("x")] * LIMITS["carouselActions"])
+    for view in LIMITS["webviews"]:
+        assert recipe.open_url("Open", "https://example.com", view)["webview"] == view
+
     # past a limit, or with no agent, nothing is sent
     one = recipe.card("One")
+    long_title = {"title": "t" * (LIMITS["title"] + 1)}
     attempts = {
         "both": lambda: recipe.send(TO, body="hi", content={"type": "card", **one}),
         "neither": lambda: recipe.send(TO),
         "longBody": lambda: recipe.send_text(TO, FULL + "\U0001F600"),
         "longTitle": lambda: recipe.card("t" * (LIMITS["title"] + 1)),
         "longSubtitle": lambda: recipe.card("One", "s" * (LIMITS["subtitle"] + 1)),
+        # a card built by hand is held to the same limits as one from card()
+        "rawLongTitle": lambda: recipe.send_card(TO, long_title),
+        "rawCarouselTitle": lambda: recipe.send_carousel(TO, [long_title]),
         "noCards": lambda: recipe.send_carousel(TO, []),
         "tooManyCards": lambda: recipe.send_carousel(TO, [one] * (LIMITS["cards"] + 1)),
         "tooManyActions": lambda: recipe.send_carousel(
             TO, [one], [recipe.reply("x")] * (LIMITS["carouselActions"] + 1)),
         "badWebview": lambda: recipe.open_url("Open", "https://example.com", "quarter"),
     }
-    assert set(attempts) | {"noAgent"} == set(REFUSALS)
+    assert set(attempts) | {"phoneAgent", "noAgent"} == set(REFUSALS)
     rec2 = V.record_everything(recipe.client, V.Recorder())
     for name, attempt in attempts.items():
         try:
@@ -175,15 +196,19 @@ def main():
         except ValueError:
             continue
         raise AssertionError(f"{name} was not refused")
-    del os.environ["RCS_AGENT_ID"]
-    try:
-        recipe.send_text(TO, TEXT)
-    except ValueError as exc:
-        assert "RCS_AGENT_ID" in str(exc), exc
-    else:
-        raise AssertionError("sent with no agent ID")
-    finally:
-        os.environ["RCS_AGENT_ID"] = AGENT
+    # a phone number in from would send SMS, so it is refused; so is no ID
+    for bad in ("+15551230199", None):
+        os.environ.pop("RCS_AGENT_ID")
+        if bad:
+            os.environ["RCS_AGENT_ID"] = bad
+        try:
+            recipe.send_text(TO, TEXT)
+        except ValueError as exc:
+            assert "RCS_AGENT_ID" in str(exc), exc
+        else:
+            raise AssertionError(f"sent with RCS_AGENT_ID={bad!r}")
+        finally:
+            os.environ["RCS_AGENT_ID"] = AGENT
     assert rec2.calls == [], rec2.calls
 
     plan = {"to": TO, "text": TEXT, "callback": CALLBACK, "card": CARD,
@@ -198,14 +223,17 @@ def main():
         assert node["limits"] == LIMITS, node["limits"]
         assert node["refused"] == {name: True for name in REFUSALS}, node["refused"]
         assert node["afterRefusals"] == 0, node
-        ts_note = ("typescript sends the same four bodies, holds the same limits and "
-                   "refuses the same ten requests")
+        assert node["returned"] == ["msg-1", "msg-2", "msg-3"], node["returned"]
+        assert node["atLimits"] is True, node
+        ts_note = ("typescript sends the same four bodies, returns the platform's "
+                   "answers, holds the same limits and refuses the same thirteen requests")
 
     print(f"ok: four POSTs to {PATH} with the agent's ID in from: a text in body, a "
           f"card with two suggestions and a status callback in content, a carousel of "
           f"two cards, and a body of exactly {LIMITS['body']} UTF-16 units; every key, "
           f"enum value and length matches the published RCS schema; the refused limits "
-          f"are the spec's own; ten requests past them send nothing; {ts_note}")
+          f"are the spec's own, values at them are built, and thirteen requests past them "
+          f"or without an agent UUID send nothing; {ts_note}")
 
 
 if __name__ == "__main__":

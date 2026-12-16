@@ -30,15 +30,20 @@ surfaces post through the client's own HTTP layer.
 
 ```python
 def send(to, body=None, content=None, status_callback=None):
+    if (body is None) == (content is None):
+        raise ValueError("send body or content, one of the two")
     message = {"to": to, "from": agent_id()}      # the agent's UUID, not a number
     if body is not None:
-        message["body"] = body
+        message["body"] = body                    # length checked first, elided here
     else:
         message["content"] = content
+    if status_callback:
+        message["status_callback"] = status_callback
     return client._http.post("/api/messaging/messages", body=message)
 
-def send_card(to, one_card):
-    return send(to, content={"type": "card", **one_card})
+def send_card(to, one_card, status_callback=None):
+    return send(to, content={"type": "card", **checked(one_card)},
+                status_callback=status_callback)
 ```
 
 What the platform receives for the shipping card:
@@ -53,10 +58,15 @@ POST /api/messaging/messages
                           "url": "https://example.com/orders/1042", "webview": "half"}]}}
 ```
 
-The response is the message, with `kind` set to `rcs`. The helpers refuse a
-value past a spec limit before any request, because the platform would answer
-`422`. The spec counts a character outside the Basic Multilingual Plane as
-two, most emoji included, so the helpers count the same way.
+The response is the message, and the helpers return it. The docs say a
+successful send comes back with `kind: rcs` and `status: queued`, and that a
+rejected one is a `422` with a `code`.
+
+The helpers refuse a value past a spec limit before any request. The spec
+counts a character outside the Basic Multilingual Plane as two, most emoji
+included, so the helpers count the same way. They also refuse an
+`RCS_AGENT_ID` that is not a UUID, because a phone number in `from` would
+send SMS.
 
 ## Run it
 
@@ -76,7 +86,8 @@ python app.py carousel +15551230100
 The TypeScript surface takes the same commands, on Node 20.18.1 or newer:
 
 ```bash
-cd typescript && npm ci && cp ../.env.example .env
+cd typescript && npm ci
+cp ../.env.example .env          # add your credentials and RCS_AGENT_ID
 npm start card +15551230100
 ```
 
@@ -94,9 +105,11 @@ With the HTTP layer recorded, the verifier asserts:
 - the card, the carousel and each action match the schema variant their `type` selects
 - the limits the helpers refuse at equal the spec's: 3072, 200, 2000, 10 cards, 3 actions and the four `webview` values
 - a body of exactly 3072 UTF-16 units is sent, and one emoji more is refused
-- ten requests past a limit, or with no agent ID, send nothing
+- a title, a subtitle, a carousel and its actions exactly at their limits are built
+- thirteen requests send nothing: past a limit, with a card built by hand, or with a phone number or nothing as the agent ID
+- each helper returns the platform's answer
 - the spec lists `rcs` as a message `kind` and `read` as a message status
-- the TypeScript surface sends the same four bodies and refuses the same ten requests
+- the TypeScript surface sends the same four bodies and refuses the same thirteen requests
 
 ## Limitations
 

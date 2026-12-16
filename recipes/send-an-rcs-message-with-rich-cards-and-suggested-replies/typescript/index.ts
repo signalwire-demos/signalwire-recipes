@@ -15,6 +15,7 @@
  *     npm start carousel +15551230100
  */
 import "dotenv/config";
+import { pathToFileURL } from "node:url";
 import { RestClient } from "@signalwire/sdk";
 
 // reads SIGNALWIRE_PROJECT_ID / SIGNALWIRE_API_TOKEN / SIGNALWIRE_SPACE
@@ -44,9 +45,15 @@ export interface Card {
   media?: string;
   actions?: Action[];
 }
+// The five content types the spec defines. The helpers below build the card
+// and the carousel; the other three can be passed to send() as written.
 export type Content =
   | ({ type: "card" } & Card)
-  | { type: "carousel"; cards: Card[]; actions?: Action[] };
+  | { type: "carousel"; cards: Card[]; actions?: Action[] }
+  | { type: "suggestions"; text: string; actions: Action[] }
+  | { type: "media"; url: string }
+  | { type: "location"; title: string; latitude: number; longitude: number;
+      label?: string };
 
 /**
  * The agent's ID from its page in the Dashboard. It is a UUID, not a phone
@@ -55,6 +62,10 @@ export type Content =
 function agentId(): string {
   const agent = process.env["RCS_AGENT_ID"] ?? "";
   if (!agent) throw new Error("RCS_AGENT_ID is not set");
+  // a phone number here would send SMS, so anything but a UUID is refused
+  if (!/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(agent)) {
+    throw new Error("RCS_AGENT_ID must be the agent's UUID, not a phone number");
+  }
   return agent;
 }
 
@@ -75,19 +86,24 @@ export function openUrl(title: string, url: string, webview?: string): Action {
   return { type: "url", title, url, webview: webview as Webview };
 }
 
-/** One rich card: a title, with an optional subtitle, image and buttons. */
-export function card(title: string, rest: Omit<Card, "title"> = {}): Card {
-  if (title.length > MAX_TITLE) {
+/** The spec's limits on a card, held however the card was built. */
+function checked(one: Card): Card {
+  if (one.title.length > MAX_TITLE) {
     throw new Error(`a card title is at most ${MAX_TITLE} characters`);
   }
-  if (rest.subtitle !== undefined && rest.subtitle.length > MAX_SUBTITLE) {
+  if ((one.subtitle ?? "").length > MAX_SUBTITLE) {
     throw new Error(`a card subtitle is at most ${MAX_SUBTITLE} characters`);
   }
+  return one;
+}
+
+/** One rich card: a title, with an optional subtitle, image and buttons. */
+export function card(title: string, rest: Omit<Card, "title"> = {}): Card {
   const out: Card = { title };
   if (rest.subtitle) out.subtitle = rest.subtitle;
   if (rest.media) out.media = rest.media;
   if (rest.actions?.length) out.actions = rest.actions;
-  return out;
+  return checked(out);
 }
 
 /**
@@ -98,6 +114,7 @@ export function carousel(cards: Card[], actions?: Action[]): Content {
   if (cards.length < 1 || cards.length > MAX_CARDS) {
     throw new Error(`a carousel holds 1 to ${MAX_CARDS} cards`);
   }
+  cards.forEach(checked);
   if (!actions?.length) return { type: "carousel", cards };
   if (actions.length > MAX_CAROUSEL_ACTIONS) {
     throw new Error(`a carousel takes at most ${MAX_CAROUSEL_ACTIONS} suggestions`);
@@ -137,7 +154,7 @@ export function sendText(to: string, body: string, status_callback?: string) {
 
 /** A single card is the card's own fields beside `type: card`. */
 export function sendCard(to: string, one: Card, status_callback?: string) {
-  return send(to, { content: { type: "card", ...one }, status_callback });
+  return send(to, { content: { type: "card", ...checked(one) }, status_callback });
 }
 
 export function sendCarousel(to: string, cards: Card[], actions?: Action[],
@@ -152,7 +169,8 @@ export const SHIPPED = card("Your order has shipped", {
             openUrl("View order", "https://example.com/orders/1042", "half")],
 });
 
-if (process.argv[1] && import.meta.url.endsWith(process.argv[1].replace(/\\/g, "/"))) {
+// compared as URLs, so a checkout path with a space in it still matches
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const [kind, to, text] = process.argv.slice(2);
   let out: unknown;
   if (kind === "text" && to) {
