@@ -2,7 +2,7 @@
 
 Every folder here is self-contained. Clone the repository, open one, and run it.
 
-165 recipes, each proved by its own verifier.
+166 recipes, each proved by its own verifier.
 
 Each recipe proves one claim about the platform. Its `verify.py` checks that claim
 against the document the platform actually receives, so it runs without an account
@@ -12,7 +12,7 @@ and without a network.
 
 - [AI Agents](#ai-agents) (44)
 - [Voice](#voice) (57)
-- [Messaging](#messaging) (12)
+- [Messaging](#messaging) (13)
 - [MFA](#mfa) (1)
 - [Video](#video) (7)
 - [Fax](#fax) (2)
@@ -236,6 +236,7 @@ SMS, MMS, and chat on the same agent.
 | Recipe | What it shows | Runs as |
 |---|---|---|
 | [Reply to an inbound SMS](reply-to-an-inbound-sms/) | Receive a text and answer it in the same thread. | Python, Markup |
+| [Send an RCS message with rich cards and suggested replies](send-an-rcs-message-with-rich-cards-and-suggested-replies/) | Send RCS messages with one REST call: plain text, a rich card with buttons and suggested replies, or a carousel of cards. | Python, TypeScript |
 | [Send an SMS](send-an-sms/) | Send an SMS with one REST call, and handle a request that fails. | Python |
 
 ## MFA

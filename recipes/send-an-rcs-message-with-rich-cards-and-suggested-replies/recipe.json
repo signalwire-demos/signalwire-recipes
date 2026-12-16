@@ -1,0 +1,36 @@
+{
+  "slug": "send-an-rcs-message-with-rich-cards-and-suggested-replies",
+  "title": "Send an RCS message with rich cards and suggested replies",
+  "alias": "RCS business messaging",
+  "also_known_as": [
+    "RCS API",
+    "rich cards",
+    "RCS carousel",
+    "suggested replies",
+    "RBM"
+  ],
+  "summary": "Send RCS messages with one REST call: plain text, a rich card with buttons and suggested replies, or a carousel of cards.",
+  "scenario": "an order update the customer can answer with one tap",
+  "surfaces": [
+    "python",
+    "typescript"
+  ],
+  "demo": "none",
+  "category": "messaging",
+  "products": [
+    "messaging"
+  ],
+  "capabilities": [
+    "rcs",
+    "rest"
+  ],
+  "subcategory": "other",
+  "prerequisites": [
+    "send-an-sms"
+  ],
+  "related": [
+    "reply-to-an-inbound-sms",
+    "send-a-batch-within-your-rate-limit"
+  ],
+  "next": []
+}
