@@ -1,0 +1,34 @@
+{
+  "slug": "call-an-mcp-server-from-a-live-call",
+  "title": "Call an MCP server from a live call",
+  "alias": "MCP tools in a voice AI agent",
+  "summary": "Give a voice AI agent the tools on your MCP server, and tell the server who is calling through a header the model cannot see or change.",
+  "scenario": "A bike shop's repair bookings by phone",
+  "category": "ai-agents",
+  "products": [
+    "ai-agents"
+  ],
+  "capabilities": [
+    "mcp"
+  ],
+  "surfaces": [
+    "python",
+    "typescript"
+  ],
+  "demo": "none",
+  "subcategory": "tools",
+  "prerequisites": [
+    "configure-an-agent-per-request"
+  ],
+  "related": [
+    "expose-an-agent-as-an-mcp-server",
+    "give-an-agent-a-tool"
+  ],
+  "next": [
+    "require-verification-before-unlocking-tools"
+  ],
+  "also_known_as": [
+    "Model Context Protocol voice agent",
+    "MCP client for phone calls"
+  ]
+}

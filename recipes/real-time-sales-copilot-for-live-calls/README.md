@@ -64,15 +64,14 @@ question it depends on is still open.
 whether it is generally available, so ask SignalWire support whether it is
 enabled on yours. Event types seen live were `start`, `turn`, `request`,
 `tool_call`, `tool_result`, `skip`, `stop` and `final`; no `insight` arrived,
-so the insight card is untested live. Two things are open. There is no
+so the insight card is untested live. There is no
 documented way to whisper audio to the human rep. `rpc_ai_message` reaches
-only an AI agent, which is why the cards go to a web page. No documented REST
-or Relay command starts a sidecar on a call already in progress, so it is
-attached in the SWML before `connect`. The rep page holds a long-lived SSE
+only an AI agent, which is why the cards go to a web page. This application
+attaches its sidecar in the SWML before `connect`. The REST command
+`calling.ai_sidecar` can also attach one to a call in progress. The rep page holds a long-lived SSE
 connection and the cards live in process memory, so run one long-lived
 container. One rep login sees every call's cards. The recipe
-`run-an-ai-sidecar-on-a-live-call` is the planned verified version of the
-verb.
+`run-an-ai-sidecar-on-a-live-call` shows the verb on its own.
 
 ## What to change first
 

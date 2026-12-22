@@ -35,9 +35,9 @@ never calls out.
 
 ## Limitations
 
-`ai_sidecar` requires `signalwire-sdk` 3.4.1 or newer. It does not exist in
-the 3.0.1 the recipes here are verified against, which is why the sidecar
-recipe is planned rather than written. The larger `signalwire-demos/sidecar`
+This application uses the SDK's own `ai_sidecar` support, which needs
+`signalwire-sdk` 3.4.1 or newer. The recipe `run-an-ai-sidecar-on-a-live-call`
+shows the same verb as plain SWML, with no SDK. The larger `signalwire-demos/sidecar`
 demo adds a rep workspace, a live monitor and call records; this is the small
 one that goes with the quickstart. The repository carries no licence file at
 the time of writing, which is its owner's to add.

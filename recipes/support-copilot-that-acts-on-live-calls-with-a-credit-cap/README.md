@@ -67,8 +67,9 @@ generally available. The caller binding, the exact-ID credits and the rep
 login were added after the author's live calls and are tested offline only.
 They assume the sidecar's tool calls carry the same `call_id` as the SWML
 request, with `caller_id_num` as a fallback. No `insight` card was seen live.
-There is no documented way to whisper to the human rep and no documented
-command to start a sidecar on a call in progress. Not built: an approve button
+There is no documented way to whisper to the human rep. This application
+attaches its sidecar in the SWML. The REST command `calling.ai_sidecar` can also
+attach one to a call in progress. Not built: an approve button
 that makes the rep confirm each credit; add it before raising
 `CREDIT_CAP_USD`. Run one long-lived container, since the rep page holds an
 SSE connection, cards live in process memory, and the mock ledger is a local

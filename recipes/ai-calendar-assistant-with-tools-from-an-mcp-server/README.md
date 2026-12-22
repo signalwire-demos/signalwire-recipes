@@ -65,8 +65,8 @@ calendar; for anything real, use your own calendar MCP server. The MCP token
 travels inside the SWML document, which is one more reason to give it the
 narrowest scope that works. An external MCP server ignores the caller headers
 unless it checks them the same way. The recipe
-`call-an-mcp-server-from-a-live-call` is on hold here because the 3.0.1 schema
-rejects `mcp_servers`; this build runs on a newer SDK where it validates.
+`call-an-mcp-server-from-a-live-call` shows the connection on its own, with a
+smaller server.
 
 ## What to change first
 

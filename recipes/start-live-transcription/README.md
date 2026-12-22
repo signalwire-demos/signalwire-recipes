@@ -33,7 +33,8 @@ the summary, and drops partials, where a caption display would render them
 instead. The same session can be started on a live call over REST
 (`calling.live_transcribe`) or from RELAY.
 
-A call has one transcriber, so `live_transcribe` cannot run alongside `ai_sidecar`.
+`live_transcribe` can run on the same call as `ai_sidecar`, whose own
+transcription is separate.
 For a whole-call transcript delivered once at the end rather than a stream, use
 `transcribe-a-call-in-the-background`.
 

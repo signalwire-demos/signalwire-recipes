@@ -60,9 +60,8 @@ writing, which is its owner's to add.
 Anyone holding the MCP token can run `lookup_customer` for any phone number
 they try, and there is no rate limit. Give it only to people who may look
 customers up, and rotate it if it leaks. Bookings are appended to a local
-file. The recipe `expose-an-agent-as-an-mcp-server` is on hold here because
-`enable_mcp_server()` is broken in 3.0.1, where `tools/list` returns an empty
-list. This build runs on 3.7.5, where it works.
+file. The recipe `expose-an-agent-as-an-mcp-server` shows the endpoint written
+out by hand, for SDK 3.0.1, where `enable_mcp_server()` lists no tools.
 
 ## What to change first
 

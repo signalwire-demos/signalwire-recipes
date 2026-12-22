@@ -1,0 +1,34 @@
+{
+  "slug": "expose-an-agent-as-an-mcp-server",
+  "title": "Expose a voice AI agent as an MCP server",
+  "alias": "voice AI agent as an MCP server",
+  "summary": "Let Claude or another MCP client use the same tools as your phone agent, and keep the tools that act on a live call out of its reach.",
+  "scenario": "One order line for callers and for Claude",
+  "category": "ai-agents",
+  "products": [
+    "ai-agents"
+  ],
+  "capabilities": [
+    "mcp"
+  ],
+  "surfaces": [
+    "python",
+    "typescript"
+  ],
+  "demo": "none",
+  "subcategory": "tools",
+  "prerequisites": [
+    "give-an-agent-a-tool"
+  ],
+  "related": [
+    "call-an-mcp-server-from-a-live-call",
+    "run-the-same-agent-over-text"
+  ],
+  "next": [
+    "protect-tool-webhooks-with-per-call-tokens"
+  ],
+  "also_known_as": [
+    "Model Context Protocol server for a phone agent",
+    "MCP tools for Claude"
+  ]
+}

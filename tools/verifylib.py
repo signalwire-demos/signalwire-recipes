@@ -192,6 +192,62 @@ def jsonrpc_variants(kind, path, method="post"):
     return out
 
 
+_JSON_TYPES = {"object": dict, "array": list, "string": str, "boolean": bool,
+               "integer": int, "number": (int, float)}
+
+
+def conforms(kind, node, value, where="$"):
+    """Raise AssertionError unless `value` matches a schema from a vendored spec.
+
+    `node` is a component name or a schema. This is stricter than JSON Schema on
+    purpose: a key the schema does not name is refused unless the schema allows
+    additional ones, because a misspelt optional field is the mistake that
+    validates and then does nothing. It is looser in one place: a `oneOf` passes
+    on its first match, because the published spec has branches that overlap (an
+    enum of model names beside a plain string). Use it for a SWML verb the SDK's
+    bundled schema predates.
+    """
+    s = spec(kind)
+    if isinstance(node, str):
+        node = s["components"]["schemas"][node]
+    node = _deref(s, node)
+    variants = node.get("oneOf") or node.get("anyOf")
+    if variants:
+        problems = []
+        for variant in variants:
+            try:
+                return conforms(kind, variant, value, where)
+            except AssertionError as error:
+                problems.append(str(error))
+        raise AssertionError(f"{where}: no variant matches: " + " | ".join(problems))
+    want = _JSON_TYPES.get(node.get("type"))
+    if want:
+        typed = isinstance(value, want) and (want is bool or not isinstance(value, bool))
+        assert typed, f"{where}: {value!r} is not {node['type']}"
+    if "enum" in node:
+        assert value in node["enum"], f"{where}: {value!r} not in {node['enum']}"
+    if isinstance(value, dict):
+        props, extra = node.get("properties", {}), node.get("additionalProperties")
+        missing = set(node.get("required", [])) - set(value)
+        assert not missing, f"{where}: missing required {sorted(missing)}"
+        unknown = set(value) - set(props)
+        assert not (props and unknown and not extra), (
+            f"{where}: undocumented {sorted(unknown)}")
+        for key, item in value.items():
+            child = props.get(key, extra if isinstance(extra, dict) else {})
+            conforms(kind, child, item, f"{where}.{key}")
+    elif isinstance(value, list):
+        for i, item in enumerate(value):
+            conforms(kind, node.get("items", {}), item, f"{where}[{i}]")
+    elif isinstance(value, str):
+        assert len(value) >= node.get("minLength", 0), f"{where}: too short"
+        assert len(value) <= node.get("maxLength", len(value)), f"{where}: too long"
+    elif isinstance(value, (int, float)) and not isinstance(value, bool):
+        assert value >= node.get("minimum", value), f"{where}: below the minimum"
+        assert value <= node.get("maximum", value), f"{where}: above the maximum"
+    return value
+
+
 def _match_path(template, path):
     pattern = "^" + re.sub(r"\{[^}]+\}", r"[^/]+", template) + "$"
     return re.match(pattern, path) is not None

@@ -2,7 +2,7 @@
 
 Every folder here is self-contained. Clone the repository, open one, and run it.
 
-166 recipes, each proved by its own verifier.
+170 recipes, each proved by its own verifier.
 
 Each recipe proves one claim about the platform. Its `verify.py` checks that claim
 against the document the platform actually receives, so it runs without an account
@@ -10,8 +10,8 @@ and without a network.
 
 ## Contents
 
-- [AI Agents](#ai-agents) (44)
-- [Voice](#voice) (57)
+- [AI Agents](#ai-agents) (47)
+- [Voice](#voice) (58)
 - [Messaging](#messaging) (13)
 - [MFA](#mfa) (1)
 - [Video](#video) (7)
@@ -65,6 +65,7 @@ Agents that answer, reason, and act on a live call.
 | Recipe | What it shows | Runs as |
 |---|---|---|
 | [Inject a message into a live AI call](inject-a-message-into-a-live-ai-call/) | Send a REST command to update a live AI call with a system message, shared data, or a replacement prompt. | Python |
+| [Run an AI sidecar on a live call](run-an-ai-sidecar-on-a-live-call/) | Attach a silent AI to a call between a customer and a support agent, and send the agent one line of advice after each customer turn. | Python, TypeScript, Markup |
 | [Stream voice AI agent debug events](stream-agent-debug-events/) | Select a voice AI debug level, stream matching events to your webhook, and handle them as they arrive. | Python, Markup |
 | [Test a voice AI agent offline with swaig-test](test-an-agent-offline-with-swaig-test/) | The SDK's swaig-test command loads an agent file with no number, tunnel or account. It prints the SWML the platform would fetch, lists the tools, and runs any tool with the arguments you give it. | Python |
 
@@ -79,9 +80,11 @@ Agents that answer, reason, and act on a live call.
 
 | Recipe | What it shows | Runs as |
 |---|---|---|
+| [Call an MCP server from a live call](call-an-mcp-server-from-a-live-call/) | Give a voice AI agent the tools on your MCP server, and tell the server who is calling through a header the model cannot see or change. | Python, TypeScript |
 | [Commit a transaction from a call](commit-a-transaction-from-a-call/) | Use an allow-list to validate the caller's confirmation before one transaction tool commits the request. | Python |
 | [Cover AI agent tool latency with fillers](cover-tool-latency-with-fillers/) | Play localized filler phrases or a hosted wait file while a slow AI agent tool finishes. | Python |
 | [Create a hosted voice AI agent with one REST call](create-a-hosted-voice-ai-agent-with-one-rest-call/) | Turn the agent definition you would serve yourself into a resource SignalWire hosts, with one POST, then put a phone number on it with one more. | Python, TypeScript |
+| [Expose a voice AI agent as an MCP server](expose-an-agent-as-an-mcp-server/) | Let Claude or another MCP client use the same tools as your phone agent, and keep the tools that act on a live call out of its reach. | Python, TypeScript |
 | [Extract structured data after a call](extract-structured-data-after-a-call/) | Get typed fields out of a finished conversation instead of parsing a transcript. | Python |
 | [Give a voice AI agent a tool](give-an-agent-a-tool/) | Let the model call your function, and decide what it gets back. | Python, TypeScript |
 | [Let a browser dial your agent with no dashboard setup](let-a-browser-dial-your-agent-with-no-dashboard-setup/) | Create a dialable voice AI endpoint and a restricted guest token over REST, without configuring either in the dashboard. | Python |
@@ -147,6 +150,7 @@ Call control, routing, recording, conferencing, SIP, and calling from the browse
 | [Issue a browser calling token restricted to chosen destinations](get-a-webrtc-token-with-restricted-dial-targets/) | Mint a short-lived browser token and restrict what it is allowed to call. | Python |
 | [Let your users buy a phone number through your app](let-your-users-buy-a-phone-number-through-your-app/) | Give each customer their own project and API token, then search, buy, route and release phone numbers with their credentials rather than yours. | Python, TypeScript |
 | [Register an E911 address for a number](register-an-e911-address-for-a-number/) | Create an emergency address through REST, look up the phone number, and attach that address to it. | Python |
+| [Take a card payment by phone without the AI seeing the card](take-a-payment-without-the-model-seeing-the-card/) | Let a voice AI agent start a bill payment, then end its session before the caller types the card, so the digits go from the keypad to your payment connector. | Python, TypeScript |
 | [Verify a caller id for outbound calls](verify-a-caller-id-for-outbound-calls/) | Three REST requests register a number you own elsewhere as a verified caller ID. You submit the code you heard, and redial the verification call if you missed it. | Python |
 | [Verify a webhook signature](verify-a-webhook-signature/) | The gate refuses, with 403 and before any route runs, a request whose signature header does not match hex(HMAC(signing_key, url + raw_body)). X-Signalwire-SHA256-Signature decides when present; otherwise X-Signalwire-Signature, the SHA-1 one, does. | Python |
 
@@ -426,7 +430,7 @@ Composes: [Walk a caller through steps they cannot skip](walk-a-caller-through-o
 
 A utility bill payment demo built to show a voice AI agent handing the card entry to the SWML pay verb. Recording stops before the first digit, the amount comes from the billing record, and the model never hears the result.
 
-Composes: [Walk a caller through steps they cannot skip](walk-a-caller-through-ordered-steps/), [Control which tools an AI agent can call at each step](scope-tools-per-step/), [Enforce an AI agent's next step in code](enforce-state-transitions-in-a-tool-handler/), [Take a payment without the model seeing the card](take-a-payment-without-the-model-seeing-the-card/), [Record a call](record-a-call/)
+Composes: [Walk a caller through steps they cannot skip](walk-a-caller-through-ordered-steps/), [Control which tools an AI agent can call at each step](scope-tools-per-step/), [Enforce an AI agent's next step in code](enforce-state-transitions-in-a-tool-handler/), [Take a card payment by phone without the AI seeing the card](take-a-payment-without-the-model-seeing-the-card/), [Record a call](record-a-call/)
 
 ### [AI website chat agent: the phone agent in a chat bubble, with the API token kept off the page](ai-website-chat-agent-sharing-one-agent-with-voice/)
 

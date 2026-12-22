@@ -1,0 +1,38 @@
+{
+  "slug": "run-an-ai-sidecar-on-a-live-call",
+  "title": "Run an AI sidecar on a live call",
+  "alias": "real-time agent assist",
+  "summary": "Attach a silent AI to a call between a customer and a support agent, and send the agent one line of advice after each customer turn.",
+  "scenario": "An internet provider coaching its support agents",
+  "surfaces": [
+    "python",
+    "typescript",
+    "swml"
+  ],
+  "demo": "none",
+  "category": "ai-agents",
+  "products": [
+    "ai-agents",
+    "voice"
+  ],
+  "capabilities": [
+    "sidecar",
+    "observability"
+  ],
+  "subcategory": "observe",
+  "prerequisites": [
+    "forward-calls-to-a-phone-and-keep-the-callers-number"
+  ],
+  "related": [
+    "start-live-transcription",
+    "inject-a-message-into-a-live-ai-call"
+  ],
+  "next": [
+    "verify-a-webhook-signature"
+  ],
+  "also_known_as": [
+    "AI coaching for support calls",
+    "call center agent copilot",
+    "live call coaching"
+  ]
+}

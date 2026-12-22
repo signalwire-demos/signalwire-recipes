@@ -1,0 +1,36 @@
+# The same document as a hosted SWML script. Replace the host, the password and
+# both phone numbers, then assign the script to your number.
+version: 1.0.0
+sections:
+  main:
+    - answer: {}
+    # attaches and returns, so it has to come before connect
+    - ai_sidecar:
+        prompt: >-
+          You coach a support agent at Harborline, an internet provider. After each
+          customer turn, give the agent one short sentence they can act on. When the
+          customer says their ZIP code, call check_outage before you advise. If you
+          have nothing useful to add, call sidecar_skip.
+        lang: en-US
+        url: https://signalwire:choose-something-long@your-app.example.com/events
+        hints: [Harborline, ZIP code, router]
+        params:
+          act_on_channel: false
+        SWAIG:
+          defaults:
+            web_hook_url: >-
+              https://signalwire:choose-something-long@your-app.example.com/swaig
+          functions:
+            - function: check_outage
+              description: Check for a network outage in a ZIP code.
+              parameters:
+                type: object
+                properties:
+                  zip:
+                    type: string
+                    description: Five digits, such as 98101.
+                required: [zip]
+    - connect:
+        from: "+15555550100"
+        to: "+15555550199"
+    - hangup: {}
