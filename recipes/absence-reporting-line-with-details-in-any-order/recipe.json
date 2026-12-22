@@ -22,6 +22,8 @@
   ],
   "surfaces": [],
   "repo": "https://github.com/signalwire-demos/ai-recipes/tree/main/recipes/20-absence-reporting",
+  "phone": "+19185804416",
+  "phone_hint": "Report an absence in pieces: \"out Monday through Tuesday\", then \"the flu\", then Jamie Rivera, then ID S 0 1 4 2.",
   "composes": [
     "walk-a-caller-through-ordered-steps",
     "scope-tools-per-step",
@@ -32,7 +34,7 @@
   "upstream": {
     "repo": "signalwire-demos/ai-recipes",
     "id": "20-absence-reporting",
-    "status": "proposed",
+    "status": "ready",
     "group": "B",
     "size": "S",
     "primitives": [
@@ -44,10 +46,10 @@
       "add_language",
       "grammar-filling"
     ],
-    "sdk_pin": "3.7.5",
+    "sdk_pin": "",
     "editorial_composes": [],
-    "commit": "73a0337",
+    "commit": "81038c6",
     "imported": "2026-11-09",
-    "refreshed": "2026-11-12"
+    "refreshed": "2026-12-22"
   }
 }

@@ -2,7 +2,7 @@
 
 Every folder here is self-contained. Clone the repository, open one, and run it.
 
-170 recipes, each proved by its own verifier.
+172 recipes, each proved by its own verifier.
 
 Each recipe proves one claim about the platform. Its `verify.py` checks that claim
 against the document the platform actually receives, so it runs without an account
@@ -317,6 +317,18 @@ Composes: [Walk a caller through steps they cannot skip](walk-a-caller-through-o
 A calendar assistant demo built to show MCP tools reaching a live call through one add_mcp_server call. The bearer token sets the tool list, the server holds the rules, and a caller ID signature keeps meetings to their owner.
 
 Composes: [Call an MCP server from a live call](call-an-mcp-server-from-a-live-call/)
+
+### [AI call center: AI agents and people working the same calls](ai-call-center/)
+
+A working call center you can open in one click. An AI receptionist answers, routes by language and skill, and hands the caller to a person in the browser who already has the context.
+
+Composes: [Hand off from AI to a human agent](hand-off-from-ai-to-a-human-agent/), [Transfer a call without losing context](transfer-a-call-without-losing-context/), [Control which tools an AI agent can call at each step](scope-tools-per-step/), [Enforce an AI agent's next step in code](enforce-state-transitions-in-a-tool-handler/), [Configure a voice AI agent per request for many tenants](configure-an-agent-per-request/), [Ground a voice AI agent in your documents](ground-an-agent-in-your-docs/), [Queue a call until an agent is free](queue-a-call-until-an-agent-is-free/), [Receive calls in the browser](receive-calls-in-the-browser/), [Listen to a live call](listen-to-a-live-call/), [Whisper to an agent mid-call](whisper-to-an-agent-mid-call/), [Barge into a live call](barge-into-a-live-call/), [Run an AI sidecar on a live call](run-an-ai-sidecar-on-a-live-call/), [Start, steer and stop live translation on a call in progress](control-live-translation-on-a-call-in-progress/), [Inject a message into a live AI call](inject-a-message-into-a-live-ai-call/), [Detect an answering machine](detect-an-answering-machine/), [Verify a webhook signature](verify-a-webhook-signature/)
+
+### [AI clinic front desk: one conversation moving between chat and a call](ai-clinic-front-desk-that-moves-between-chat-and-a-call/)
+
+A clinic front desk demo you can open in the browser. You start in web chat, press Call to carry on by voice, and switch back to text without repeating anything.
+
+Composes: [Put an AI agent in a web chat widget](put-an-agent-in-a-web-chat-widget/), [Run the same voice AI agent over text chat](run-the-same-agent-over-text/), [Let a browser dial your agent with no dashboard setup](let-a-browser-dial-your-agent-with-no-dashboard-setup/), [Configure a voice AI agent per request for many tenants](configure-an-agent-per-request/), [Walk a caller through steps they cannot skip](walk-a-caller-through-ordered-steps/), [Control which tools an AI agent can call at each step](scope-tools-per-step/), [Inject a message into a live AI call](inject-a-message-into-a-live-ai-call/), [End or transfer a live call over REST](end-or-transfer-a-live-call-over-rest/), [Extract structured data after a call](extract-structured-data-after-a-call/)
 
 ### [AI collections agent: a payment policy the model cannot reveal or bargain over](ai-collections-agent-with-policy-enforced-in-code/)
 

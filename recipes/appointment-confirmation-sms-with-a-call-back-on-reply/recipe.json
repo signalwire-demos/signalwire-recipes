@@ -40,7 +40,7 @@
   "upstream": {
     "repo": "signalwire-demos/ai-recipes",
     "id": "29-appointment-confirmation-sms",
-    "status": "proposed",
+    "status": "ready",
     "group": "C",
     "size": "M",
     "primitives": [
@@ -54,10 +54,10 @@
       "rest-dial",
       "laml-webhooks"
     ],
-    "sdk_pin": "3.7.5",
+    "sdk_pin": "",
     "editorial_composes": [],
-    "commit": "73a0337",
+    "commit": "81038c6",
     "imported": "2026-11-09",
-    "refreshed": "2026-11-12"
+    "refreshed": "2026-12-22"
   }
 }

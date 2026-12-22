@@ -28,7 +28,7 @@
   "demo_url": "https://harbor-docs-5k2.pages.dev/",
   "featured": true,
   "feature_line": "State-aware voice AI inside your web page",
-  "feature_rank": 1,
+  "feature_rank": 4,
   "composes": [
     "ground-an-agent-in-your-docs",
     "push-events-from-an-agent-to-the-browser",

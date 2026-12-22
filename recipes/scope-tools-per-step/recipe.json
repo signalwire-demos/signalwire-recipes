@@ -26,8 +26,5 @@
   ],
   "next": [
     "hide-fields-from-the-model"
-  ],
-  "featured": true,
-  "feature_line": "Per-step tool scoping for AI agents",
-  "feature_rank": 6
+  ]
 }

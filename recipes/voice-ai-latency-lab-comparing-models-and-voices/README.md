@@ -57,14 +57,11 @@ Where each mechanism lives in the repository:
 ## Limitations
 
 This is a clone-and-own application in another repository, not a snippet: a
-Python process with a Dockerfile, pytest tests and a lab harness. It pins
-`signalwire-sdk` 3.7.5, ahead of the 3.0.1 the recipes here are verified
+Python process with a Dockerfile, pytest tests and a lab harness. It asks for
+`signalwire-sdk` 3.18.3 or newer, ahead of the 3.0.1 the recipes here are verified
 against. Its claims are proven by its own tests, not by a verifier in this
 repository. The repository carries no licence file at the time of writing,
 which is its owner's to add.
-
-Its author marks it `confirm`: built and tested offline, with parts not yet
-confirmed on a live call.
 
 These are server-side stamps and do not include the PSTN transport to and
 from the caller's handset. Nothing yet confirms that this method matches how

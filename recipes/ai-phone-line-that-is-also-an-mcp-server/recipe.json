@@ -23,6 +23,8 @@
   ],
   "surfaces": [],
   "repo": "https://github.com/signalwire-demos/ai-recipes/tree/main/recipes/31-give-claude-a-phone-number",
+  "phone": "+19185804410",
+  "phone_hint": "Give 555-555-0101 as the number on the account, then ask for a callback.",
   "composes": [
     "expose-an-agent-as-an-mcp-server",
     "walk-a-caller-through-ordered-steps",
@@ -46,10 +48,10 @@
       "global_data",
       "connect"
     ],
-    "sdk_pin": "3.7.5",
+    "sdk_pin": "",
     "editorial_composes": [],
-    "commit": "73a0337",
+    "commit": "81038c6",
     "imported": "2026-11-09",
-    "refreshed": "2026-11-12"
+    "refreshed": "2026-12-22"
   }
 }

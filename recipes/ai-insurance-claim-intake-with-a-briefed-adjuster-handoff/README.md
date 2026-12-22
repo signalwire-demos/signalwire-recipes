@@ -28,7 +28,7 @@ back and stores that promise on the claim.
 A gathered answer is still caller input. The gather runs with `isolated=True`,
 so a question cannot be answered from an earlier one, and unlocks one `check_*`
 tool per question. `answers.py` decides whether the words are a valid policy
-number, past date, place or yes/no. `gather_submit` has no code hook in 3.7.5,
+number, past date, place or yes/no. `gather_submit` has no code hook in 3.7.5 or 3.18.2,
 so `submit_claim` runs the same checks on the whole record before it files
 anything. If one fails it stores which field failed in `global_data.fix_field`,
 returns the re-ask, and the model passes the caller's next words back as
@@ -52,7 +52,7 @@ Where each mechanism lives in the repository:
 
 This is a clone-and-own application in another repository, not a snippet: a
 Python process with a Dockerfile, pytest tests and a claim schema under
-`data/`. It pins `signalwire-sdk` 3.7.5, ahead of the 3.0.1 the recipes here
+`data/`. It asks for `signalwire-sdk` 3.18.3 or newer, ahead of the 3.0.1 the recipes here
 are verified against. Its claims are proven by its own tests, not by a
 verifier in this repository. The repository carries no licence file at the
 time of writing, which is its owner's to add.

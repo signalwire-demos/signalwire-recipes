@@ -43,16 +43,16 @@ Where each mechanism lives in the repository:
 ## Limitations
 
 This is a clone-and-own application in another repository, not a snippet: a
-Python process with a Dockerfile, pytest tests and a report script. It pins
-`signalwire-sdk` 3.7.5, ahead of the 3.0.1 the recipes here are verified
+Python process with a Dockerfile, pytest tests and a report script. It asks for
+`signalwire-sdk` 3.18.3 or newer, ahead of the 3.0.1 the recipes here are verified
 against. Its claims are proven by its own tests, not by a verifier in this
 repository. The repository carries no licence file at the time of writing,
 which is its owner's to add.
 
 The agent itself is stateless, but `on_summary` appends to a local file; point
 it at a database or object store before deploying serverless. Pulling
-summaries over REST instead of the post-prompt webhook is open upstream,
-because the 3.7.5 SDK has no wrapper for it. The recipe
+summaries over REST instead of the post-prompt webhook is still open upstream. The
+author found no wrapper for it in SDK 3.7.5 or 3.18.2. The recipe
 `extract-structured-data-after-a-call` is the verified 3.0.1 version of the
 post-prompt mechanism.
 

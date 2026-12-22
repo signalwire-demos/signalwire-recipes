@@ -1,0 +1,51 @@
+{
+  "slug": "ai-call-center",
+  "kind": "build",
+  "title": "AI call center: AI agents and people working the same calls",
+  "alias": "AI contact center with human agents",
+  "also_known_as": [
+    "AI call center software",
+    "CCaaS",
+    "browser softphone for agents",
+    "supervisor listen, whisper and barge",
+    "agent assist"
+  ],
+  "summary": "A working call center you can open in one click. An AI receptionist answers, routes by language and skill, and hands the caller to a person in the browser who already has the context.",
+  "scenario": "A support floor where AI takes the first conversation, people take the calls that need them, and a supervisor can listen, whisper or take over",
+  "category": "ai-agents",
+  "products": [
+    "ai-agents",
+    "voice"
+  ],
+  "capabilities": [
+    "queue",
+    "transfer",
+    "agent-assist",
+    "translation"
+  ],
+  "surfaces": [],
+  "repo": "https://github.com/signalwire-demos/ai-call-center",
+  "demo_url": "https://aicallcenter.signalwire.io/",
+  "composes": [
+    "hand-off-from-ai-to-a-human-agent",
+    "transfer-a-call-without-losing-context",
+    "scope-tools-per-step",
+    "enforce-state-transitions-in-a-tool-handler",
+    "configure-an-agent-per-request",
+    "ground-an-agent-in-your-docs",
+    "queue-a-call-until-an-agent-is-free",
+    "receive-calls-in-the-browser",
+    "listen-to-a-live-call",
+    "whisper-to-an-agent-mid-call",
+    "barge-into-a-live-call",
+    "run-an-ai-sidecar-on-a-live-call",
+    "control-live-translation-on-a-call-in-progress",
+    "inject-a-message-into-a-live-ai-call",
+    "detect-an-answering-machine",
+    "verify-a-webhook-signature"
+  ],
+  "demo": "none",
+  "featured": true,
+  "feature_line": "AI and people on the same call",
+  "feature_rank": 1
+}

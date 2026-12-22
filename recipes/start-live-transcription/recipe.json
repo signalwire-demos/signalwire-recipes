@@ -26,8 +26,5 @@
   ],
   "next": [
     "extract-structured-data-after-a-call"
-  ],
-  "featured": true,
-  "feature_line": "Live call transcription",
-  "feature_rank": 5
+  ]
 }

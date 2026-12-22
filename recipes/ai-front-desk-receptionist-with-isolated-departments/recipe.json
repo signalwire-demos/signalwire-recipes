@@ -22,6 +22,8 @@
   ],
   "surfaces": [],
   "repo": "https://github.com/signalwire-demos/ai-recipes/tree/main/recipes/03-front-desk-receptionist",
+  "phone": "+19185804432",
+  "phone_hint": "Ask \"How much is the gigabit plan?\", then for a refund on invoice INV-1001 with ZIP 15213.",
   "composes": [
     "walk-a-caller-through-ordered-steps",
     "split-one-number-into-isolated-personas",
@@ -31,7 +33,7 @@
   "upstream": {
     "repo": "signalwire-demos/ai-recipes",
     "id": "03-front-desk-receptionist",
-    "status": "exists",
+    "status": "ready",
     "group": "A",
     "size": "S",
     "primitives": [
@@ -42,10 +44,10 @@
       "set_functions",
       "add_language"
     ],
-    "sdk_pin": "3.7.5",
+    "sdk_pin": "",
     "editorial_composes": [],
-    "commit": "73a0337",
+    "commit": "81038c6",
     "imported": "2026-11-09",
-    "refreshed": "2026-11-12"
+    "refreshed": "2026-12-22"
   }
 }

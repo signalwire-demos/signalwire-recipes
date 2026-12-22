@@ -1,0 +1,40 @@
+{
+  "slug": "ai-clinic-front-desk-that-moves-between-chat-and-a-call",
+  "kind": "build",
+  "title": "AI clinic front desk: one conversation moving between chat and a call",
+  "alias": "chat-to-voice handoff for AI agents",
+  "also_known_as": [
+    "AI medical receptionist",
+    "healthcare AI agent",
+    "switch from chat to voice",
+    "type-to-talk"
+  ],
+  "summary": "A clinic front desk demo you can open in the browser. You start in web chat, press Call to carry on by voice, and switch back to text without repeating anything.",
+  "scenario": "A patient books a visit in web chat, presses Call halfway through, and finishes in text",
+  "category": "ai-agents",
+  "products": [
+    "ai-agents",
+    "voice"
+  ],
+  "capabilities": [
+    "chat",
+    "handoff",
+    "steps",
+    "tools"
+  ],
+  "surfaces": [],
+  "repo": "https://github.com/signalwire-demos/healthcare-front-desk",
+  "demo_url": "https://tryit.signalwire.com/apps/healthcare/",
+  "composes": [
+    "put-an-agent-in-a-web-chat-widget",
+    "run-the-same-agent-over-text",
+    "let-a-browser-dial-your-agent-with-no-dashboard-setup",
+    "configure-an-agent-per-request",
+    "walk-a-caller-through-ordered-steps",
+    "scope-tools-per-step",
+    "inject-a-message-into-a-live-ai-call",
+    "end-or-transfer-a-live-call-over-rest",
+    "extract-structured-data-after-a-call"
+  ],
+  "demo": "none"
+}

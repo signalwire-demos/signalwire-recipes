@@ -34,5 +34,8 @@
     "AI coaching for support calls",
     "call center agent copilot",
     "live call coaching"
-  ]
+  ],
+  "featured": true,
+  "feature_line": "A live AI assistant for the human on the call",
+  "feature_rank": 7
 }

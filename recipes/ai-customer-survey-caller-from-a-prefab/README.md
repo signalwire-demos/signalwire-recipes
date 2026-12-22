@@ -40,7 +40,7 @@ Where each mechanism lives in the repository:
 ## Limitations
 
 This is a clone-and-own application in another repository, not a snippet: a
-Python process with a Dockerfile, pytest tests and two helper scripts. It pins `signalwire-sdk` 3.7.5, ahead of the 3.0.1 the recipes here
+Python process with a Dockerfile, pytest tests and two helper scripts. It asks for `signalwire-sdk` 3.18.3 or newer, ahead of the 3.0.1 the recipes here
 are verified against. Its claims are proven by its own tests, not by a
 verifier in this repository. The repository carries no licence file at the
 time of writing, which is its owner's to add.

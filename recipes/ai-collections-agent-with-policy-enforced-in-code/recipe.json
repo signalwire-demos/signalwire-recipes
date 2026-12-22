@@ -22,6 +22,8 @@
   ],
   "surfaces": [],
   "repo": "https://github.com/signalwire-demos/ai-recipes/tree/main/recipes/11-collections-agent",
+  "phone": "+19185804425",
+  "phone_hint": "Use reference CA20417 with ZIP 74101. Offer twenty dollars a month and see what the agent will say.",
   "composes": [
     "walk-a-caller-through-ordered-steps",
     "scope-tools-per-step",
@@ -45,10 +47,10 @@
       "connect",
       "authority-inversion"
     ],
-    "sdk_pin": "3.7.5",
+    "sdk_pin": "",
     "editorial_composes": [],
-    "commit": "73a0337",
+    "commit": "81038c6",
     "imported": "2026-11-09",
-    "refreshed": "2026-11-12"
+    "refreshed": "2026-12-22"
   }
 }

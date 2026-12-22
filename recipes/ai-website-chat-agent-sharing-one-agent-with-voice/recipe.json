@@ -22,6 +22,8 @@
   ],
   "surfaces": [],
   "repo": "https://github.com/signalwire-demos/ai-recipes/tree/main/recipes/28-website-chat-agent",
+  "phone": "+19185804413",
+  "phone_hint": "This is the phone side of the chat agent. You are the guest in room 412, last name Rivera.",
   "composes": [
     "walk-a-caller-through-ordered-steps",
     "scope-tools-per-step",
@@ -32,7 +34,7 @@
   "upstream": {
     "repo": "signalwire-demos/ai-recipes",
     "id": "28-website-chat-agent",
-    "status": "confirm",
+    "status": "ready",
     "group": "C",
     "size": "M",
     "primitives": [
@@ -43,10 +45,10 @@
       "global_data",
       "ai-chat-gateway"
     ],
-    "sdk_pin": "3.7.5",
+    "sdk_pin": "",
     "editorial_composes": [],
-    "commit": "73a0337",
+    "commit": "81038c6",
     "imported": "2026-11-09",
-    "refreshed": "2026-11-12"
+    "refreshed": "2026-12-22"
   }
 }

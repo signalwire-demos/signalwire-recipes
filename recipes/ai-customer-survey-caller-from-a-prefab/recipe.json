@@ -23,6 +23,8 @@
   ],
   "surfaces": [],
   "repo": "https://github.com/signalwire-demos/ai-recipes/tree/main/recipes/17-customer-survey-caller",
+  "phone": "+19185804419",
+  "phone_hint": "Answer the questions, and try \"eleven\" for the rating.",
   "composes": [
     "start-from-a-prefab-agent",
     "configure-an-agent-per-request",
@@ -41,10 +43,10 @@
       "dynamic-config",
       "rest-dial"
     ],
-    "sdk_pin": "3.7.5",
+    "sdk_pin": "",
     "editorial_composes": [],
-    "commit": "73a0337",
+    "commit": "81038c6",
     "imported": "2026-11-09",
-    "refreshed": "2026-11-12"
+    "refreshed": "2026-12-22"
   }
 }

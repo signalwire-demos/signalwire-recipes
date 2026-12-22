@@ -24,6 +24,8 @@
   ],
   "surfaces": [],
   "repo": "https://github.com/signalwire-demos/ai-recipes/tree/main/recipes/27-sms-concierge",
+  "phone": "+19185804414",
+  "phone_hint": "You are the guest in room 412, last name Rivera. Ask for extra towels.",
   "composes": [
     "walk-a-caller-through-ordered-steps",
     "scope-tools-per-step",
@@ -36,7 +38,7 @@
   "upstream": {
     "repo": "signalwire-demos/ai-recipes",
     "id": "27-sms-concierge",
-    "status": "confirm",
+    "status": "ready",
     "group": "C",
     "size": "M",
     "primitives": [
@@ -48,10 +50,10 @@
       "ai-chat-client",
       "laml-webhooks"
     ],
-    "sdk_pin": "3.7.5",
+    "sdk_pin": "",
     "editorial_composes": [],
-    "commit": "73a0337",
+    "commit": "81038c6",
     "imported": "2026-11-09",
-    "refreshed": "2026-11-12"
+    "refreshed": "2026-12-22"
   }
 }

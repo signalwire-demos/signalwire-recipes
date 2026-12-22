@@ -37,7 +37,7 @@
   "upstream": {
     "repo": "signalwire-demos/ai-recipes",
     "id": "19-answering-service",
-    "status": "proposed",
+    "status": "ready",
     "group": "B",
     "size": "M",
     "primitives": [
@@ -50,10 +50,10 @@
       "send_sms",
       "global_data"
     ],
-    "sdk_pin": "3.7.5",
+    "sdk_pin": "",
     "editorial_composes": [],
-    "commit": "73a0337",
+    "commit": "81038c6",
     "imported": "2026-11-09",
-    "refreshed": "2026-11-12"
+    "refreshed": "2026-12-22"
   }
 }

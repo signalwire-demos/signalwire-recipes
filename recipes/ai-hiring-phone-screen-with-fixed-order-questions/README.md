@@ -42,8 +42,8 @@ Where each mechanism lives in the repository:
 ## Limitations
 
 This is a clone-and-own application in another repository, not a snippet: a
-Python process with a Dockerfile, pytest tests and a dialer script. It pins
-`signalwire-sdk` 3.7.5, ahead of the 3.0.1 the recipes here are verified
+Python process with a Dockerfile, pytest tests and a dialer script. It asks for
+`signalwire-sdk` 3.18.3 or newer, ahead of the 3.0.1 the recipes here are verified
 against. Its claims are proven by its own tests, not by a verifier in this
 repository. The repository carries no licence file at the time of writing,
 which is its owner's to add.
@@ -51,7 +51,7 @@ which is its owner's to add.
 Screens are written to local files in `data/candidates/`, so the app is not
 suited to serverless as shipped. Point `CANDIDATES_DIR`, or the write in
 `submit_screen`, at your applicant tracking system or object storage first.
-The gather step is a 3.7.5 feature. The 3.0.1 schema the recipes here validate
+The gather step needs an SDK newer than 3.0.1. The 3.0.1 schema the recipes here validate
 against has no `gather_info`, which is one reason this is a linked build
 rather than a recipe.
 

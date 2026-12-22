@@ -43,12 +43,10 @@ Where each mechanism lives in the repository:
 
 This is a clone-and-own application in another repository, not a snippet: a
 Python process with a Dockerfile, pytest tests and a holiday file under
-`data/`. It pins `signalwire-sdk` 3.7.5, ahead of the 3.0.1 the recipes here
+`data/`. It asks for `signalwire-sdk` 3.18.3 or newer, ahead of the 3.0.1 the recipes here
 are verified against. Its claims are proven by its own tests, not by a
 verifier in this repository. The repository carries no licence file at the
 time of writing, which is its owner's to add.
-
-Its author marks it `proposed`: built, with its live test still to come.
 
 The agent keeps no local state, since the clock check runs per request, so
 `agent.run()` works unchanged on AWS Lambda or Google Cloud Functions. `tzdata`

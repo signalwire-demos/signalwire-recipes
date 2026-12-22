@@ -23,6 +23,8 @@
   ],
   "surfaces": [],
   "repo": "https://github.com/signalwire-demos/ai-recipes/tree/main/recipes/32-order-status-line",
+  "phone": "+19185804409",
+  "phone_hint": "Use order 100235 with ZIP 74012. Ask where it is, then ask for a refund.",
   "composes": [
     "walk-a-caller-through-ordered-steps",
     "scope-tools-per-step",
@@ -46,10 +48,10 @@
       "connect",
       "data-projection"
     ],
-    "sdk_pin": "3.7.5",
+    "sdk_pin": "",
     "editorial_composes": [],
-    "commit": "73a0337",
+    "commit": "81038c6",
     "imported": "2026-11-09",
-    "refreshed": "2026-11-12"
+    "refreshed": "2026-12-22"
   }
 }

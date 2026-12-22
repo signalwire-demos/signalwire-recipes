@@ -22,6 +22,8 @@
   ],
   "surfaces": [],
   "repo": "https://github.com/signalwire-demos/ai-recipes/tree/main/recipes/01-restaurant-reservation-line",
+  "phone": "+19185804047",
+  "phone_hint": "Ask for \"a table for four this Friday at 7:30\". A party of ten or a Monday is refused.",
   "composes": [
     "walk-a-caller-through-ordered-steps",
     "scope-tools-per-step",
@@ -43,10 +45,13 @@
       "global_data",
       "dynamic-config"
     ],
-    "sdk_pin": "3.7.5",
+    "sdk_pin": "",
     "editorial_composes": [],
-    "commit": "73a0337",
+    "commit": "81038c6",
     "imported": "2026-11-09",
-    "refreshed": "2026-11-12"
-  }
+    "refreshed": "2026-12-22"
+  },
+  "featured": true,
+  "feature_line": "Call an AI that books only what code confirms",
+  "feature_rank": 3
 }

@@ -42,13 +42,10 @@ Where each mechanism lives in the repository:
 
 This is a clone-and-own application in another repository, not a snippet: a
 Python process with a Dockerfile, pytest tests and a sample site under
-`web/`. It pins `signalwire-sdk` 3.7.5, ahead of the
+`web/`. It asks for `signalwire-sdk` 3.18.3 or newer, ahead of the
 3.0.1 the recipes here are verified against. Its claims are proven by its own
 tests, not by a verifier in this repository. The repository carries no licence
 file at the time of writing, which is its owner's to add.
-
-Its author marks it `confirm`: built and tested offline, with parts not yet
-confirmed on a live call.
 
 Requests are appended to a local JSON file, so it is not suited to serverless
 as shipped. The caps are per process: run one replica, or set

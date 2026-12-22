@@ -23,6 +23,8 @@
   ],
   "surfaces": [],
   "repo": "https://github.com/signalwire-demos/ai-recipes/tree/main/recipes/10-utility-bill-payment-line",
+  "phone": "+19185804426",
+  "phone_hint": "Use account 100101 with ZIP 74101. Pay with test card 4242 4242 4242 4242, any future expiry and any three digits. Never key a real card.",
   "composes": [
     "walk-a-caller-through-ordered-steps",
     "scope-tools-per-step",
@@ -34,7 +36,7 @@
   "upstream": {
     "repo": "signalwire-demos/ai-recipes",
     "id": "10-utility-bill-payment-line",
-    "status": "confirm",
+    "status": "ready",
     "group": "B",
     "size": "M",
     "primitives": [
@@ -46,10 +48,10 @@
       "pay",
       "record_call"
     ],
-    "sdk_pin": "3.7.5",
+    "sdk_pin": "",
     "editorial_composes": [],
-    "commit": "73a0337",
+    "commit": "81038c6",
     "imported": "2026-11-09",
-    "refreshed": "2026-11-12"
+    "refreshed": "2026-12-22"
   }
 }

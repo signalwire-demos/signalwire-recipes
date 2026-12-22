@@ -32,5 +32,8 @@
     "reply-to-an-inbound-sms",
     "send-a-batch-within-your-rate-limit"
   ],
-  "next": []
+  "next": [],
+  "featured": true,
+  "feature_line": "RCS messages with cards and quick replies",
+  "feature_rank": 8
 }

@@ -25,6 +25,8 @@
   ],
   "surfaces": [],
   "repo": "https://github.com/signalwire-demos/ai-recipes/tree/main/recipes/09-insurance-claim-intake",
+  "phone": "+19185804427",
+  "phone_hint": "Give policy P O L 0 1 0 1, then a date, a place, what happened and whether anyone was hurt.",
   "composes": [
     "walk-a-caller-through-ordered-steps",
     "scope-tools-per-step",
@@ -52,10 +54,10 @@
       "join_conference",
       "swml_change_step"
     ],
-    "sdk_pin": "3.7.5",
+    "sdk_pin": "",
     "editorial_composes": [],
-    "commit": "73a0337",
+    "commit": "81038c6",
     "imported": "2026-11-09",
-    "refreshed": "2026-11-12"
+    "refreshed": "2026-12-22"
   }
 }

@@ -23,6 +23,8 @@
   ],
   "surfaces": [],
   "repo": "https://github.com/signalwire-demos/ai-recipes/tree/main/recipes/12-medical-appointment-line",
+  "phone": "+19185804424",
+  "phone_hint": "Answer the recording disclosure with yes, then ask for a Monday visit. Call again and say no.",
   "composes": [
     "walk-a-caller-through-ordered-steps",
     "scope-tools-per-step",
@@ -47,10 +49,10 @@
       "record_call",
       "post_prompt"
     ],
-    "sdk_pin": "3.7.5",
+    "sdk_pin": "",
     "editorial_composes": [],
-    "commit": "73a0337",
+    "commit": "81038c6",
     "imported": "2026-11-09",
-    "refreshed": "2026-11-12"
+    "refreshed": "2026-12-22"
   }
 }
