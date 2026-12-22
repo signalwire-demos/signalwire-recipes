@@ -9,7 +9,7 @@
     "switch from chat to voice",
     "type-to-talk"
   ],
-  "summary": "A clinic front desk demo you can open in the browser. You start in web chat, press Call to carry on by voice, and switch back to text without repeating anything.",
+  "summary": "A clinic front desk demo you can open in the browser. You start in web chat, press Call to carry on by voice, and switch back to text. The transcript, the patient record and the booking go with you.",
   "scenario": "A patient books a visit in web chat, presses Call halfway through, and finishes in text",
   "category": "ai-agents",
   "products": [

@@ -1,17 +1,17 @@
 {
   "slug": "ai-call-center",
   "kind": "build",
-  "title": "AI call center: AI agents and people working the same calls",
-  "alias": "AI contact center with human agents",
+  "title": "AI Call Center: an open-source contact center you can run yourself",
+  "alias": "open-source AI contact center (CCaaS)",
   "also_known_as": [
     "AI call center software",
-    "CCaaS",
+    "AI receptionist and call routing",
+    "call queues and skills-based routing",
     "browser softphone for agents",
-    "supervisor listen, whisper and barge",
-    "agent assist"
+    "supervisor listen, whisper and barge"
   ],
-  "summary": "A working call center you can open in one click. An AI receptionist answers, routes by language and skill, and hands the caller to a person in the browser who already has the context.",
-  "scenario": "A support floor where AI takes the first conversation, people take the calls that need them, and a supervisor can listen, whisper or take over",
+  "summary": "A complete call center you can open in one click. AI agents answer and handle calls, queues route callers to your staff in the browser, and supervisors watch the floor and step in.",
+  "scenario": "A sales, support and billing floor where AI agents answer first, staff take calls at a browser desk, and supervisors run the floor",
   "category": "ai-agents",
   "products": [
     "ai-agents",
@@ -20,8 +20,8 @@
   "capabilities": [
     "queue",
     "transfer",
-    "agent-assist",
-    "translation"
+    "rag",
+    "conference"
   ],
   "surfaces": [],
   "repo": "https://github.com/signalwire-demos/ai-call-center",
@@ -46,6 +46,6 @@
   ],
   "demo": "none",
   "featured": true,
-  "feature_line": "AI and people on the same call",
+  "feature_line": "A complete, open-source AI call center",
   "feature_rank": 1
 }

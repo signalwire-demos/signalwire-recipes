@@ -1,23 +1,34 @@
-# AI call center: AI agents and people working the same calls
+# AI Call Center: an open-source contact center you can run yourself
 
-> An AI receptionist answers, code decides where the caller goes, and a person picks up in the browser with the context already on screen.
+> AI agents answer the phone, queues route callers to your staff, and supervisors run the floor from the same app.
 
 ## What this demonstrates
 
-AI agents and human agents can share one call. The AI answers and gathers the
-reason, the backend routes it, and a person takes over in the browser without
-asking the caller to start again.
+This is a complete call center in one application. AI agents answer the phone
+and handle what they can. Queues route the rest to staff at a browser desk, and
+supervisors watch live calls and step in.
+
+What you get when you run it:
+
+- an AI receptionist, with specialists for sales, support and any queue you add
+- four routing strategies, with wait limits and automatic callback enrollment
+- a browser desk with a softphone, contacts and call history
+- supervisor views, with listen, whisper, barge and takeover
+- outbound calls placed by your staff or by an AI agent
+- a knowledge base you upload documents to, which the AI agents answer from
+- recording, live transcription and summaries after each call
+- an admin area for phone numbers, queues, users and AI agents
 
 The live demo starts a private workspace with no signup. You send it an AI test
-caller with one click, or link your own phone and call the demo number. Then you
-take the call at your desk.
+caller with one click, or link your own phone and call the demo number.
 
 ## How it works
 
 A phone number fetches its call document from the backend, which hands the
 caller to the receptionist agent. The receptionist collects a name, a language
-and a reason. Code picks the destination from the caller's own words, not from
-the transfer tool the model chose.
+and a reason. The model proposes a department, and code accepts it only if it is
+one of the live queues. Whether the caller gets a person or an AI specialist is
+read in code from their own words, not from the transfer tool the model chose.
 
 A caller who wants a person enters a queue. Routing narrows to agents who speak
 the caller's language, then applies the queue's strategy: first in first out,
