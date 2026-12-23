@@ -34,18 +34,6 @@ python app.py
 
 Point a phone number's SWML webhook at `https://<user>:<password>@<your-host>/account/`, using the credentials from your `.env`.
 
-## Verify it
-
-No network, no account:
-
-```bash
-python verify.py          # from the recipe folder, not python/
-```
-
-It runs the tool handler as the platform would, and asserts the response contains
-every exposed field and none of the hidden ones. It then renders the SWML and asserts
-the prompt does not mention a hidden field.
-
 ## Limitations
 
 Anything you put in the projection is in the prompt, permanently, for that call. Add

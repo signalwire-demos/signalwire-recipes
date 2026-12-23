@@ -65,25 +65,6 @@ python app.py
 Point a phone number's SWML webhook at
 `https://<user>:<password>@<your-host>/shop/`, using the credentials you set.
 
-## Verify it
-
-No network, no account:
-
-```bash
-python verify.py          # from the recipe folder, not python/
-```
-
-It registers the class, builds the agent and asserts:
-
-- the class is retrievable from the registry under its `SKILL_NAME`
-- both instances reach the SWML as `shop_hours` and `workshop_hours`, each
-  describing its own location
-- the skill's hints and both prompt sections are in the document
-- `params` reach the handler: Saturday is open at the shop and closed at the
-  workshop
-- an unknown day returns `UNKNOWN_DAY` and no real opening time
-- an agent adding the skill twice without `tool_name` ends up with one tool
-
 ## Limitations
 
 Skills compose tools, not conversations. Two skills that both want to own the
@@ -94,5 +75,5 @@ without it cannot be added twice, and the failure is a log line.
 
 ## What to change first
 
-Drop `tool_name` from both `add_skill` calls and run the verifier. One tool
-survives, the workshop is gone, and nothing raised.
+Give each `add_skill` call its own `tool_name`. Leave it out of both and only
+one tool survives, with no error to tell you.

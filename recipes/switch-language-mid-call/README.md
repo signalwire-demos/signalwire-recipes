@@ -55,24 +55,6 @@ python app.py
 Point a phone number's SWML webhook at
 `https://<user>:<password>@<your-host>/frontdesk/`, using the credentials you set.
 
-## Verify it
-
-No network, no account:
-
-```bash
-python verify.py          # from the recipe folder, not python/
-```
-
-It renders the SWML and asserts:
-
-- `languages_enabled` is on, so the list is read rather than ignored
-- all three languages reach the platform, in registration order
-- each carries its own code and voice, and no two are identical
-- the document contains no `transfer` and no `connect`, so the switch happens
-  inside one session
-- the prompt mentions language, so the model knows to follow the caller
-- the hand-written SWML surface satisfies the same checks, in the same order
-
 ## Limitations
 
 Recognition and synthesis are per language, but the prompt is not. One prompt

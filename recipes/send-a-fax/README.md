@@ -36,17 +36,6 @@ python app.py
 python -c "import app; print(app.send('+1555...', 'https://<public-url>/document.pdf'))"
 ```
 
-## Verify it
-
-```bash
-python verify.py          # from the recipe folder, not python/
-```
-
-With the HTTP layer recorded, `send()` must make one documented POST with the required
-`To`, `From`, `MediaUrl` and a `StatusCallback`, checked against
-`tools/openapi/compat.json`. The status webhook must record only final statuses, with
-page count or error code.
-
 ## What to change first
 
 Point `MediaUrl` at a document your own app generated a minute earlier, and

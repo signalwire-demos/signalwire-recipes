@@ -11,7 +11,7 @@ an endpoint that has opinions. It insists on TLS and authenticates. It lets you
 pick a side of the conversation, and it hands your endpoint metadata when the
 connection opens.
 
-The vendored REST spec, `tools/openapi/rest.json`, is the authority.
+SignalWire's REST spec is the authority.
 
 - `calling.stream` requires `control_id` and `url`. The url "must start with
   `wss://` (TLS is required; plain `ws://` is rejected)", so the recipe refuses
@@ -92,29 +92,11 @@ npm start start <call_id> wss://media.example.com/calls
 Set `STREAM_BEARER_TOKEN` in `.env` to whatever your endpoint expects. Leave it
 unset and the param is absent.
 
-## Verify it
-
-No network, no account.
-
-```bash
-python verify.py          # from the recipe folder, not python/
-```
-
-The verifier swaps the SDK's HTTP layer for a recorder, calls the helpers, and
-asserts the following.
-
-- a `ws://` url and an unknown track both raise before any request is made
-- `calling.stream` requires `control_id` and `url`, and the spec's own text carries the TLS rule, the metadata rule and the `Authorization: Bearer` behaviour
-- the track enum is exactly the three documented values, and the recipe's list matches it
-- `status_url_method` is `GET` or `POST`
-- the first body carries the token, the custom parameters and the status URL, and the second carries none of them, as absent keys rather than nulls
-- `calling.stream.stop` requires only `control_id`
-- the TypeScript surface sends those same three bodies and refuses `ws://` too
-
 ## Limitations
 
-The verifier proves the requests, not the socket. Whether your endpoint accepts
-the upgrade, and what it does with the audio, is yours to build.
+The tests behind this recipe cover the requests, not the socket. Whether your
+endpoint accepts the upgrade, and what it does with the audio, is yours to
+build.
 
 The bearer token is sent to the platform in the clear inside the command body,
 which is a TLS request to the API. Treat it as a credential your endpoint
@@ -122,6 +104,5 @@ issues, and rotate it like one.
 
 ## What to change first
 
-Point `start` at a `ws://` url and run the verifier. It raises before the
-request, which is the point. The spec rejects plain WebSocket, and the check
-belongs in your code rather than in a 400.
+Point `start` at your own `wss://` endpoint. The helper raises on a `ws://`
+url before it sends anything, because the spec rejects plain WebSocket.

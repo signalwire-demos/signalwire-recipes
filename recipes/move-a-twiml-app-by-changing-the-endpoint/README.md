@@ -7,17 +7,17 @@
 ## What this demonstrates
 
 The compatibility API page, https://signalwire.com/docs/compatibility-api,
-says to "update the base URL from api.twilio.com to your-space.signalwire.com".
-It adds that this "is not required if using the SignalWire Compatibility SDK".
-It also says "Your existing TwiML/cXML response handlers work without
-modification". The SDK's compat namespace builds every path as
-`/api/laml/2010-04-01/Accounts/<project id>/...` on your Space. The project id
-sits where Twilio had the account SID, and the API token is the password; the
-SDK sets that basic-auth pair in `rest/_base.py:38` (`self._session.auth = (project, token)`). The verifier proves the
-path and the body, not the credentials, which the recorder never sees. The
-compat spec's Calls create requires `To` and `From` and takes `Url`, "The URL to
-handle the call". The handler is a Flask route that returns the TwiML document
-as `text/xml`, and the document is the one you had.
+says to "update the base URL from api.twilio.com to
+your-space.signalwire.com". It adds that this "is not required if using the
+SignalWire Compatibility SDK". It also says "Your existing TwiML/cXML response
+handlers work without modification". The SDK's compat namespace builds every
+path as `/api/laml/2010-04-01/Accounts/<project id>/...` on your Space. The
+project id sits where Twilio had the account SID, and the API token is the
+password; the SDK sets that basic-auth pair in `rest/_base.py:38`
+(`self._session.auth = (project, token)`). The compat spec's Calls create
+requires `To` and `From` and takes `Url`, "The URL to handle the call". The
+handler is a Flask route that returns the TwiML document as `text/xml`, and
+the document is the one you had.
 
 ## How it works
 
@@ -73,31 +73,14 @@ tunnel such as ngrok and set `VOICE_URL` to `https://<your-host>/voice`. A
 Twilio-shaped client in another language does the same thing by pointing its
 base URL at `https://<your-space>.signalwire.com/api/laml/2010-04-01`.
 
-## Verify it
-
-No network, no account.
-
-```bash
-cd ..                     # back to the recipe folder
-python verify.py
-```
-
-The verifier swaps the SDK's HTTP layer for a recorder and drives the Flask
-handler with its test client. It asserts the following.
-
-- `place` makes one `POST` to `/api/laml/2010-04-01/Accounts/<project id>/Calls`, the path the compat namespace builds from the project id
-- the body is exactly `To`, `From` and `Url`, the request is documented, and the compat spec requires exactly `To` and `From`
-- a `POST` to `/voice` answers `200` as `text/xml`
-- the document parses, its root is `Response`, and its children are `Say`, with the exact greeting and the `Polly.Salli` voice, then `Hangup`
-- the project id and the API token appear nowhere in the document
-
 ## Limitations
 
-You prove the request and the document. Which TwiML verbs and attributes the
-platform runs is defined by the public cXML reference. `<VirtualAgent>` is
-deprecated, `<Play>` inside `<Gather>` has no `digits`, and `<Start>`,
-`<Siprec>`, `<Autopilot>`, `<Client>` and `<Task>` have no reference pages.
-Check your handlers' verbs against the reference before you move.
+The tests behind this recipe cover the request and the document. Which TwiML
+verbs and attributes the platform runs is defined by the public cXML
+reference. `<VirtualAgent>` is deprecated, `<Play>` inside `<Gather>` has no
+`digits`, and `<Start>`, `<Siprec>`, `<Autopilot>`, `<Client>` and `<Task>`
+have no reference pages. Check your handlers' verbs against the reference
+before you move.
 
 The document here is static. A handler that reads request parameters keeps
 reading the same names; the compat spec documents them under the Calls
@@ -105,7 +88,5 @@ webhooks.
 
 ## What to change first
 
-Change `CXML` to answer with `<Response><Say>Hello</Say></Response>` and run
-the verifier. The children assertion fails on the missing `Hangup`, and the
-greeting assertion on the text. The verifier pins the document, because the
-document is the part you brought with you.
+Replace `CXML` with the TwiML your application already returns. The handler
+serves it as it is, because the document is the part you bring with you.

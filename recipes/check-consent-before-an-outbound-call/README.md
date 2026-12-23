@@ -7,12 +7,12 @@
 ## What this demonstrates
 
 The platform's part is one `dial` on `POST /api/calling/calls`. The recipe is
-the ordering around it. `place()` looks the number up in your consent store and
-converts the current time to the callee's zone with `zoneinfo`. It checks that
-time against a window. Each failed consent or window check raises `NoConsent`
-with the reason before the code reaches `client.calling.dial`. A clock with no
-time zone raises `ValueError` instead. The verifier records no HTTP request for
-a refused call, because the code never builds one.
+the ordering around it. `place()` looks the number up in your consent store
+and converts the current time to the callee's zone with `zoneinfo`. It checks
+that time against a window. Each failed consent or window check raises
+`NoConsent` with the reason before the code reaches `client.calling.dial`. A
+clock with no time zone raises `ValueError` instead. A refused call sends no
+HTTP request, because the code never builds one.
 
 ## How it works
 
@@ -67,28 +67,6 @@ that same number. There is no server to expose; the script speaks to the REST
 API and exits. For a refused number `place()` raises `NoConsent` with the
 reason.
 
-## Verify it
-
-No network, no account.
-
-```bash
-python verify.py          # from the recipe folder, not python/
-```
-
-The verifier swaps the SDK's HTTP layer for a recorder, fixes the clock, and
-asserts the following.
-
-- a number with no record raises `NoConsent` saying so, and the recorder sees no request
-- a number that withdrew consent does the same
-- a consented number at 21:30 local time raises `NoConsent` naming the window and `21:30`
-- the window is the callee's: 02:00 UTC is outside a 09:00 to 20:00 window, and the same instant is 19:00 in Los Angeles and passes
-- the window is closed at both ends: 09:00 and 20:00 local pass, 08:59 and 20:01 raise, with no request for either refusal
-- with no `now` supplied, the code reads the clock itself: a frozen clock inside the window dials, one outside raises
-- a clock with no time zone raises `ValueError` rather than passing in the server's zone
-- the consented number in the window makes exactly one `POST` to the documented calling path
-- the body equals one expected object: `command: dial` and params of `from`, `to`, `timeout`, and the inline SWML with its three verbs in order
-- those params are documented properties of the SWML dial variant, the required ones are present, and the inline SWML validates
-
 ## Limitations
 
 This is the ordering, not the law. Which hours count, what consent must say,
@@ -100,6 +78,5 @@ opt-out with a record of its own.
 
 ## What to change first
 
-Change `WINDOW` to `(time(9, 0), time(22, 0))` and run the verifier. The
-21:30 refusal no longer happens and that assertion fails. The window is a value
-you set, and the verifier pins the one this recipe chose.
+Set `WINDOW` to the calling hours you are allowed. `(time(9, 0), time(22, 0))`
+would let a 21:30 call through, which the shipped window refuses.

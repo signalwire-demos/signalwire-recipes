@@ -58,27 +58,6 @@ tunnel such as ngrok and use that hostname. Point a number's SWML webhook at
 `https://<user>:<password>@<your-host>/inspection/`, report three findings at
 length, then ask for the report.
 
-## Verify it
-
-No network, no account.
-
-```bash
-python verify.py          # from the recipe folder, not python/
-```
-
-The verifier runs the handlers with the platform's payload shape and asserts
-the following.
-
-- both tools render, and `area` carries the five areas as an `enum`
-- for each of three long findings on one call, the whole `action` list is 120 bytes of JSON or fewer
-- none of those actions contains the detail text
-- each of those actions is exactly `set_global_data` with the count and the distinct areas, and the response tells the model the count
-- the store for that call holds the full text, more than three times the cap
-- a finding on a second call gets its own record, and the first call's record is byte-for-byte unchanged
-- twenty more findings on one area leave the action under the cap with the count at 21
-- `read_back_report` returns every detail from the store for its own call, with no action, and `INCOMPLETE` for a call with none
-- an invalid finding leaves the whole store byte-for-byte unchanged
-
 ## Limitations
 
 The store is a dictionary in the process. A restart loses it, and two replicas
@@ -89,6 +68,6 @@ your design choice; the store only grows in this recipe.
 
 ## What to change first
 
-Put `detail` into the `set_global_data` action and run the verifier. It fails
-on the first finding, at the size check. That is the point: the record was
-about to ride along with every tool call for the rest of the conversation.
+Swap the store for your own database, and keep `detail` out of the
+`set_global_data` action. Anything in there rides along with every tool call
+for the rest of the conversation.

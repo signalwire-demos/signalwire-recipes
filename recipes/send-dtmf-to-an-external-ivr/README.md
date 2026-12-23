@@ -59,25 +59,6 @@ cp ../.env.example .env          # add your credentials and IVR_NUMBER
 python app.py
 ```
 
-## Verify it
-
-No network, no account:
-
-```bash
-python verify.py          # from the recipe folder, not python/
-```
-
-With the HTTP layer replaced by a recorder, `navigate()` must make one request.
-The verifier asserts:
-
-- the digits travel in the `dial` parameter, whose documented description says
-  they are sent after the call is answered
-- every character is one that parameter allows, and no capital `W` appears
-- the string spells the route, pause for pause and key for key
-- it begins with a pause, since a route that presses immediately is the bug
-- the inline document is valid SWML and contains no `send_digits` verb, which
-  after `connect` would fire once the bridge had already ended
-
 ## Limitations
 
 This is open loop. Nothing checks that pressing 2 reached the menu you expected,

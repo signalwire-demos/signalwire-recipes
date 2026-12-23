@@ -34,9 +34,9 @@ Placement is the whole mechanism. The same `play` in `main` would be heard by
 the caller, because `main` is the call. Inside `confirm` it belongs to the leg
 being dialled.
 
-`FunctionResult.connect()` takes no `confirm`, so the verb is built by hand and
-handed over with `execute_swml`. That is the same shape `transfer-a-call-without-losing-context` uses. It is also why
-the verifier asserts JSON keys rather than the SDK method behind them.
+`FunctionResult.connect()` takes no `confirm`, so the verb is built by hand
+and handed over with `execute_swml`. That is the same shape
+`transfer-a-call-without-losing-context` uses.
 
 The briefing is assembled from a fixed tuple of fields. Which of them reach a
 colleague is decided in code, not by the model. That excludes fields outside
@@ -58,24 +58,6 @@ python app.py
 
 Point a phone number's SWML webhook at
 `https://<user>:<password>@<your-host>/intake/`.
-
-## Verify it
-
-No network, no account:
-
-```bash
-python verify.py          # from the recipe folder, not python/
-```
-
-It renders the SWML and runs the handler, asserting:
-
-- nothing in the document connects; only the handler does
-- the emitted `connect` carries the briefing inside `confirm`, with a timeout
-- the connect is the whole of the emitted SWML, so nothing plays to the caller
-- the three chosen fields are spoken, and two sensitive ones in the same state
-  are not
-- a missing field degrades the sentence instead of breaking it
-- three incomplete intakes are refused rather than transferred
 
 ## Limitations
 

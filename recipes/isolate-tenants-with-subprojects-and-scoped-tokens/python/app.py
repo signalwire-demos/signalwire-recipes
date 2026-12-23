@@ -1,7 +1,7 @@
 """Isolate tenants with subprojects and scoped tokens.
 
 Two requests per tenant. `POST /api/projects` creates a subproject. The
-vendored REST spec requires one field, `name`, and its 201 response schema
+REST spec requires one field, `name`, and its 201 response schema
 carries `id`, `subproject` and `parent_project_id`. `POST /api/project/tokens`
 then creates an API token whose `subproject_id` is that id and whose
 `permissions` list is exactly what you pass. The spec's

@@ -9,15 +9,15 @@
 Storing each callback under its `CallSid` by `SequenceNumber` rebuilds an
 ordered timeline of the call, whatever order the callbacks arrived in. The
 compat call create takes `StatusCallback` and `StatusCallbackEvent`, and the
-vendored spec describes the events as "Valid values: initiated, ringing,
-answered, completed, ringing_forwarded, ringing_queued. Defaults to
-`completed`". With a `StatusCallback` and no event list, you ask for only the
-completed event. This recipe asks for four of the six; `ringing_forwarded` and
-`ringing_queued` are the two it leaves out. The spec documents the payload it
-posts. The voice status callback carries `CallSid`, `CallStatus`,
-`SequenceNumber`, `Timestamp`, `Direction`, `From`, `To` and a block of audio
-statistics. `CallDuration` is "Only present on the `completed` event", and the
-spec does not require it there.
+REST spec describes the events as "Valid values: initiated, ringing, answered,
+completed, ringing_forwarded, ringing_queued. Defaults to `completed`". With a
+`StatusCallback` and no event list, you ask for only the completed event. This
+recipe asks for four of the six; `ringing_forwarded` and `ringing_queued` are
+the two it leaves out. The spec documents the payload it posts. The voice
+status callback carries `CallSid`, `CallStatus`, `SequenceNumber`,
+`Timestamp`, `Direction`, `From`, `To` and a block of audio statistics.
+`CallDuration` is "Only present on the `completed` event", and the spec does
+not require it there.
 
 `SequenceNumber` is "The order in which events occur, starting at 0", and the
 spec adds that events "may not appear" in that order at your server. So the
@@ -51,7 +51,7 @@ POST /api/laml/2010-04-01/Accounts/<project>/Calls
 `timeline(call_sid)` sorts the stored payloads by sequence and returns the
 steps, the final status, the parties, and the duration when the `completed`
 callback carries `CallDuration`. `GET /calls/<CallSid>` serves it from the
-process that holds the store. The fixture's third callback uses `CallStatus`
+process that holds the store. An answered call reports `CallStatus`
 `in-progress`, which the spec's enum defines as "The call was answered and is
 in progress".
 
@@ -79,30 +79,6 @@ running server:
 curl "https://YOUR_HOST/calls/CALL_SID"
 ```
 
-## Verify it
-
-No network, no account.
-
-```bash
-cd ..                     # back to the recipe folder
-python verify.py
-```
-
-The verifier swaps the SDK's HTTP layer for a recorder and drives the Flask app
-with its test client. It asserts the following.
-
-- `place` makes one `POST` to the documented compat calls path with exactly the expected body
-- the four events it asks for are in the list the spec's description calls valid, and the two it leaves out are `ringing_forwarded` and `ringing_queued`
-- the callback method is in the spec's enum
-- each of four fixture callbacks carries every field the spec's voice status callback requires, no field it lacks, and a `CallStatus` from its enum
-- the spec says `CallDuration` is only on the completed event and `SequenceNumber` starts at 0
-- the four arrive in the order 3, 0, 2, 1, one of them form-encoded, and the handler answers each with `204`
-- the timeline is initiated, ringing, in-progress, completed in sequence order, with the duration from the completed event and the parties from the payload
-- all 24 arrival orders of the four callbacks give that same complete timeline, compared whole against one expected object
-- a call with one `initiated` event has no duration yet, and an unknown call has an empty timeline
-- a completed callback without `CallDuration` ends the timeline with `completed` and no duration
-- `GET /calls/<CallSid>` on the server returns the same timeline as JSON
-
 ## Limitations
 
 The spec calls status callbacks "advisory, best-effort notifications" whose
@@ -115,8 +91,6 @@ anything depends on it.
 ## What to change first
 
 Swap `CALLS` for a store of your own keyed by `CallSid` and `SequenceNumber`,
-so a restart or a second worker keeps the same ordering. To see what that key
-protects, as an exercise and not a change to keep: replace
-`int(payload["SequenceNumber"])` in `record` with `len(CALLS[payload["CallSid"]])`
-and run the verifier. The step-order assertion fails on the fixture's shuffled
-arrival, which is the failure this recipe exists to prevent.
+so a restart or a second worker keeps the same ordering. Do not order by
+arrival: callbacks can arrive shuffled, and the sequence number is what sorts
+them.

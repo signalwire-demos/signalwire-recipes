@@ -6,8 +6,8 @@
 
 ## What this demonstrates
 
-`POST /api/projects` creates a subproject. The vendored REST spec requires one
-field, `name`, and its `201` response schema carries `id`, `subproject` and
+`POST /api/projects` creates a subproject. The REST spec requires one field,
+`name`, and its `201` response schema carries `id`, `subproject` and
 `parent_project_id`. `POST /api/project/tokens` creates an API token. The spec
 requires `name` and `permissions`, and takes `subproject_id` to bind the token
 to a subproject. `permissions` is a list drawn from the spec's
@@ -63,32 +63,12 @@ You expose no server; the script speaks to the REST API and exits. It prints
 the token once. Store it in the tenant's secrets then, because the spec
 documents no request that returns it again.
 
-## Verify it
-
-No network, no account.
-
-```bash
-python verify.py          # from the recipe folder, not python/
-```
-
-You swap the SDK's HTTP layer for a recorder that answers the project create
-with an id and the token create with a token. You call `create_tenant` with a
-three-permission list that is not the default, and assert the following.
-
-- it makes two `POST`s in order, to the documented projects path and the documented tokens path
-- the project body is exactly `name` and `force_https_requests`
-- the token body is exactly `name`, the three permissions you passed, and a `subproject_id` equal to the id the first response carried
-- the spec's required fields are exactly `name` on the project and `name` plus `permissions` on the token
-- every permission sent is in the spec's enum, and the enum is exactly the eleven names above
-- the spec's `201` project response carries `id`, `subproject` and `parent_project_id`; its token response carries `id`, `token` and `permissions`
-- the spec documents no `GET` on either tokens path, and documents `POST /api/projects/{id}/signing-key/rotate`
-
 ## Limitations
 
-You prove the requests and the documented shapes. What a token bound to one
-subproject can see of another is the platform's enforcement, and this recipe
-does not exercise it. Treat the isolation as a property to test against your
-account, not one this folder proves.
+The tests behind this recipe cover the requests and the documented shapes.
+What a token bound to one subproject can see of another is the platform's
+enforcement, and this recipe does not exercise it. Treat the isolation as a
+property to test against your account, not one this folder proves.
 
 The spec's project response also carries `signing_key`, and it documents
 `POST /api/projects/{id}/signing-key/rotate`, titled "Rotate a project's
@@ -96,7 +76,5 @@ signing key". You verify the path exists; you do not call it here.
 
 ## What to change first
 
-Pass `["management"]` as the permissions in `create_tenant` and run the
-verifier. The exact-body assertion fails, because the verifier pins the list
-it passed. A tenant's token should not carry the permission that creates
-tenants.
+Give each tenant's token only the permissions it uses. Leave `management` out:
+a tenant's token should not carry the permission that creates tenants.

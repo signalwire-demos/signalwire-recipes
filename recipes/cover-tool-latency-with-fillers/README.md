@@ -43,9 +43,9 @@ self.add_language("Spanish", "es-ES", "rime.spore",
 self.set_params({"languages_enabled": True})
 ```
 
-Pass both `speech_fillers` and `function_fillers`. With only one, the SDK writes
-the deprecated single `fillers` key on the language, and the verifier shows it.
-Set `languages_enabled`, or the platform ignores the list.
+Pass both `speech_fillers` and `function_fillers`. With only one, the SDK
+writes the deprecated single `fillers` key on the language. Set
+`languages_enabled`, or the platform ignores the list.
 
 The app does not host audio. You attach `wait_file` by setting `WAIT_FILE_URL`
 to a file the platform can fetch; with it unset, the function renders without
@@ -65,33 +65,16 @@ tunnel such as ngrok and use that hostname. Point a number's SWML webhook at
 `https://<user>:<password>@<your-host>/stock/` and ask for part SK-2210. The delay
 lets you hear the gap being covered. Set it back to 0 afterwards.
 
-## Verify it
-
-No network, no account.
-
-```bash
-python verify.py          # from the recipe folder, not python/
-```
-
-It renders the SWML with and without a wait file URL, validates both, and asserts
-the following.
-
-- `check_stock` carries the exact `fillers` phrase, the wait file URL unchanged, and `wait_file_loops`
-- with no `WAIT_FILE_URL`, neither wait file key is present
-- a language given only `speech_fillers` renders the deprecated `fillers` key instead
-- both languages carry the exact `speech_fillers` and `function_fillers` arrays, and no deprecated `fillers` key
-- `languages_enabled` is on
-- the schema rejects a two-language `fillers` dict on the function
-
 ## Limitations
 
 Fillers cover latency; they do not shorten it. Keep `wait_file_loops` low so the
 returning silence tells you something is wrong.
 
-The verifier proves what the document says, not what a caller hears. The linked
-platform docs describe which phrase plays and when.
+The tests behind this recipe cover what the document says, not what a caller
+hears. The linked platform docs describe which phrase plays and when.
 
 ## What to change first
 
-Empty `WAIT_FILE_URL` and run the verifier. The `wait_file` keys disappear from the
-rendered function, which is the difference between promising audio and playing it.
+Set `WAIT_FILE_URL` to an audio file you host. Leave it empty and the
+`wait_file` keys are not rendered at all, which is the difference between
+promising audio and playing it.

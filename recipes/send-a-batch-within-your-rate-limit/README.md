@@ -13,9 +13,9 @@ messages per second (MPS)", short codes are "10 MPS", and the queue holds
 order received. Once the backlog is full, "SignalWire will stop adding to the
 Messaging queue". So sending faster than the rate buys nothing, and a burst
 large enough to fill the queue loses what did not fit. You send one message
-per interval instead, so the queue never builds. Each message is a
-`POST /api/messaging/messages` with `to`, `from` and `body`, the vendored REST
-spec's two required fields and the text.
+per interval instead, so the queue never builds. Each message is a `POST
+/api/messaging/messages` with `to`, `from` and `body`, the REST spec's two
+required fields and the text.
 
 ## How it works
 
@@ -48,8 +48,7 @@ POST /api/messaging/messages
 slot. The clock is read again after a sleep, so a sleep that overshoots pushes
 the next slot out instead of letting two sends land close together. A slow
 response does not let the next send catch up in a burst either. The clock and
-the sleep are arguments, so the verifier can run the pacer against a fake
-clock.
+the sleep are arguments, so you can test the pacer against a fake clock.
 
 ## Run it
 
@@ -64,40 +63,18 @@ There is no server to expose; the script speaks to the REST API and exits,
 printing each message's id, destination and status. Two hundred recipients on
 a 10DLC number take about fifty seconds, which is the point.
 
-## Verify it
-
-No network, no account.
-
-```bash
-cd ..                     # back to the recipe folder
-python verify.py
-```
-
-You swap the SDK's HTTP layer for a recorder and the clock for one that moves
-only when the pacer sleeps. You send ten messages at the 10DLC rate and assert
-the following.
-
-- the app's rates equal the verifier's own numbers from the rate limits page
-- ten `POST`s go to the documented messages path, each with exactly `to`, `from` and `body`, and the body is documented
-- the clock reads at the ten sends are exactly 0.25 seconds apart, the batch spans 2.25 seconds, and the pacer slept nine times for 0.25
-- the platform's responses come back in order
-- four messages at the toll-free rate are a third of a second apart
-- with a sleep that overshoots by 50 ms every time, no two sends are closer than the interval
-- with a platform that takes 0.4 seconds to answer each request, sends are 0.4 seconds apart and never bunch up to catch up
-- an unknown number type raises before any request
-
 ## Limitations
 
-You prove the pacing and the requests against a fake clock. The rates are the
-page's published figures, and the page says actual 10DLC throughput "may be
-lower or higher depending on carrier and TCR limits". Delivery is the
-platform's and the carriers' side.
+The tests behind this recipe cover the pacing and the requests against a fake
+clock. The rates are the page's published figures, and the page says actual
+10DLC throughput "may be lower or higher depending on carrier and TCR limits".
+Delivery is the platform's and the carriers' side.
 
 You run one pacer per number. Two processes sending from the same number each
 pace themselves and together exceed the rate; put the batch behind one queue.
 
 ## What to change first
 
-Change the 10DLC rate in `LIMITS` to 5 and run the verifier. The first
-assertion fails, because the verifier carries the page's numbers itself. The
-platform's limit does not move when yours does.
+Set `NUMBER_TYPE` in `.env` to the kind of number you send from. `LIMITS`
+holds the published rates, and raising a value there does not raise the
+platform's limit.

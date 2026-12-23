@@ -1,7 +1,7 @@
 """Register a SIP endpoint and receive calls.
 
 A subscriber's SIP credential is a username and password a softphone
-registers with. The vendored REST spec's
+registers with. The REST spec's
 `POST /api/fabric/resources/subscribers/{fabric_subscriber_id}/sip_endpoints`
 requires exactly those two fields and takes `caller_id`, `send_as`, `ciphers`,
 `codecs` and `encryption`. The subscriber itself is one

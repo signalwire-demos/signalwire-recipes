@@ -40,7 +40,7 @@ const DIGIT_WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seve
 const FILLER = new Set(["on", "the", "of", "this", "at"]);
 const DAY = 86_400_000;
 
-/** The clock, as a UTC date at midnight. TODAY pins it for the verifier. */
+/** The clock, as a UTC date at midnight. TODAY pins it for a test. */
 export function today(): Date {
   const pinned = process.env["TODAY"];
   if (pinned) return new Date(`${pinned}T00:00:00Z`);

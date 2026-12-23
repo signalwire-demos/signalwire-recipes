@@ -47,18 +47,6 @@ SUPPORT_ADDRESS=sip:support@yourspace.sip.signalwire.com python app.py
 Point a phone number's SWML webhook at `https://<user>:<password>@<your-host>/intake/`, using the credentials from your `.env` (the agent
 prints its URL and Basic Auth on start).
 
-## Verify it
-
-No network, no account:
-
-```bash
-python verify.py          # from the recipe folder, not python/
-```
-
-It renders the SWML and asserts the per-step `functions` lists. It then runs each tool
-handler and asserts the JSON keys the platform receives (`set_global_data`, `SWML` +
-`transfer`), never the SDK method names that produced them.
-
 ## Limitations
 
 Step *advancement* is model-evaluated against the step criteria. Tool

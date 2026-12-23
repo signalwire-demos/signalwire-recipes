@@ -67,27 +67,6 @@ The webhook needs a public HTTPS URL. For a local run, expose port 3000 with a
 tunnel such as ngrok and use that hostname. Point a number's SWML webhook at
 `https://<user>:<password>@<your-host>/accounts/`.
 
-## Verify it
-
-No network, no account. The verifier drives the agent's own HTTP app with
-FastAPI's test client, the way the platform would, and records every handler run.
-
-```bash
-python verify.py          # from the recipe folder, not python/
-```
-
-It renders the document for one call, takes the refund tool's token off its URL,
-and POSTs to the tool endpoint, asserting the following.
-
-- both tools, which never set `secure`, render with distinct tokens
-- without basic auth the route answers 401 and nothing runs
-- each tool's token, on its own call and function, runs that handler once and returns its text
-- a token on another call, on the other function, or with a character changed gets the SDK's refusal and runs nothing, in both directions
-- a token minted with a closed expiry window gets the same refusal
-- a request with no token, and one with an empty token, each get a 403 from the middleware and run nothing
-
-The verifier never prints a URL, because the URLs carry your basic-auth credentials.
-
 ## Limitations
 
 The middleware is the recipe's rule, not the SDK's. Without it, a request with no
@@ -100,6 +79,6 @@ other's tokens.
 
 ## What to change first
 
-Delete the `require_token` middleware and run the verifier. The last check fails:
-a request with no token now runs `issue_refund`, which is the gap this recipe
-exists to close.
+Put your own tool behind the `require_token` middleware. Keep the middleware:
+without it a request that carries no token runs `issue_refund`, which is the
+gap this recipe exists to close.

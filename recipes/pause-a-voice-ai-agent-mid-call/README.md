@@ -10,7 +10,7 @@ An agent waiting on something slow has two bad options. It can talk through
 the wait, or sit silent while the model tries to fill the gap. This is the
 third: your backend holds the caller, does the work, and takes them off hold.
 
-The vendored REST spec, `tools/openapi/rest.json`, is the authority.
+SignalWire's REST spec is the authority.
 
 - `calling.ai_hold` takes a `prompt`, which the spec describes as "a system
   message added to the AI conversation before placing the caller on hold. The
@@ -48,9 +48,8 @@ What the platform receives for `hold`:
 ```
 
 The method name and the command are not the same word. `ai_stop()` sends
-`calling.ai.stop`, with a dot, in both SDKs. That is the usual rule here: the
-key the platform receives is what a verifier asserts, never the name of the
-method that produced it.
+`calling.ai.stop`, with a dot, in both SDKs. If you call the REST API without
+an SDK, the command is the name to use.
 
 ## Run it
 
@@ -76,29 +75,11 @@ npm start hold <call_id> 90
 Take the call id from the agent's own tool webhook, which carries it as
 `call_id`. There is no server to expose.
 
-## Verify it
-
-No network, no account.
-
-```bash
-python verify.py          # from the recipe folder, not python/
-```
-
-The verifier swaps the SDK's HTTP layer for a recorder, calls the three
-helpers, and asserts the following.
-
-- a fractional hold raises before any request is made
-- the spec types `ai_hold`'s `timeout` as a string, and its description says both that it must be sent as one and that integers are rejected
-- what the recipe sent is a string, and it is the number of seconds it was given
-- `calling.ai_unhold` documents no params, and none are sent
-- `calling.ai.stop` documents `control_id` as reserved and ignored, and the recipe sends empty params
-- each body equals the expected `{"command", "id", "params"}` shape, and the third one carries `calling.ai.stop` rather than the method's name
-- the TypeScript surface sends those same three bodies, with the timeout as a string
-
 ## Limitations
 
-The verifier proves the requests, not the hold. What the caller hears while
-held, and how the agent picks the conversation back up, are live behaviour.
+The tests behind this recipe cover the requests, not the hold. What the caller
+hears while held, and how the agent picks the conversation back up, are live
+behaviour.
 
 `calling.ai.stop` ends the AI, not the call. Whatever is left in the document
 after the `ai` verb is what happens next. On a document that was only an agent,
@@ -106,6 +87,6 @@ that is the end of the call.
 
 ## What to change first
 
-Pass `timeout=90` instead of `timeout=str(90)` in `hold` and run the verifier.
-The string assertion fails, which is the point: this is the one param in the
-recipe where the JSON type is the whole rule.
+Set the hold `timeout` to suit your team, and keep the `str()` around it. This
+is the one param in the recipe where the JSON type is the whole rule: the
+platform rejects an integer.

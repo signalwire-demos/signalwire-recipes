@@ -44,11 +44,11 @@ destination fails. The `parallel` section dials the two phone numbers together
 and keeps only a `failed` branch.
 
 The schema defines `connect` as a oneOf over four shapes: a single `to`, a
-`serial` list, a `parallel` list, or `serial_parallel`. A verb carrying both `to`
-and `serial` fails validation, which the verifier shows.
+`serial` list, a `parallel` list, or `serial_parallel`. A verb carrying both
+`to` and `serial` fails validation.
 
-The Python surface builds the same document with `SWMLService`, reading the list
-from `DESTINATIONS`. The verifier asserts the two documents are equal.
+The Python surface builds the same document with `SWMLService`, reading the
+list from `DESTINATIONS`. The two documents are the same.
 
 ## Run it
 
@@ -63,35 +63,16 @@ The webhook needs a public HTTPS URL. For a local run, expose port 8080 with a
 tunnel such as ngrok and use that hostname. Point a number's SWML webhook at
 `https://<user>:<password>@<your-host>/hunt/`, call, and let the first destination ring out.
 
-## Verify it
-
-No network, no account.
-
-```bash
-cd ..                     # back to the recipe folder
-python verify.py
-```
-
-It validates both surfaces against the bundled schema and asserts the following.
-
-- the main section is `answer`, `play`, `connect`, and the connect has no single `to`
-- `serial` holds the three destinations in the configured order, with a 15 second `timeout`
-- `result.case` has exactly `connected` and `failed`, and each branch is a `play` then a `hangup`
-- the `parallel` section carries the two phone numbers and keeps a `failed` branch
-- the Python surface and the YAML surface render the same document
-- a connect carrying both `to` and `serial` fails schema validation
-
 ## Limitations
 
-The verifier proves the document, not the dialling. On a live call,
-`connect_failed_reason` carries the detail when the connect fails; this recipe
-does not read it.
+The tests behind this recipe cover the document, not the dialling. On a live
+call, `connect_failed_reason` carries the detail when the connect fails; this
+recipe does not read it.
 
 A `queue:` destination needs `transfer_after_bridge`, per the reference, and is
 not part of this list.
 
 ## What to change first
 
-Swap the first two `serial` entries in both surfaces and run the verifier. The
-order assertion fails, which is the point: the list is the hunt order, and
-nothing else decides it.
+Put your own numbers in the `serial` list, in the order you want them tried.
+The list is the hunt order, and nothing else decides it.

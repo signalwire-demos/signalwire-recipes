@@ -6,8 +6,8 @@
 
 ## What this demonstrates
 
-`GET /api/relay/rest/lookup/phone_number/{e164}` returns what the platform knows
-about a number. The vendored REST spec describes `include` as "further number
+`GET /api/relay/rest/lookup/phone_number/{e164}` returns what the platform
+knows about a number. The REST spec describes `include` as "further number
 information to include in the response, some of which are billable". It takes
 two values, joined by a comma: `carrier` for "full carrier information" and
 `cnam` for "Caller ID information". The SDK wraps the call as
@@ -49,30 +49,13 @@ python app.py +1XXXXXXXXXX
 
 There is no server to expose; the script speaks to the REST API and exits.
 
-## Verify it
-
-No network, no account.
-
-```bash
-python verify.py          # from the recipe folder, not python/
-```
-
-You swap the SDK's HTTP layer for a recorder, call both helpers, and assert
-the following.
-
-- `enrich` makes exactly one `GET` to the documented lookup path for the number with `include=carrier,cnam` and nothing else
-- `check` then makes exactly one `GET` to the same path with no query
-- the spec documents the path and the `include` parameter, and its description of `include` names `carrier` and `cnam`
-- the spec's response schema carries every field this README names: the top-level ones, all nine under `carrier`, and `caller_id` under `cnam`
-
 ## Limitations
 
-The verifier proves the request and the documented response shape, not what a
-lookup returns for a real number. The spec says the included information is
-"some of which are billable"; it does not price it.
+The tests behind this recipe cover the request and the documented response
+shape, not what a lookup returns for a real number. The spec says the included
+information is "some of which are billable"; it does not price it.
 
 ## What to change first
 
-Change `include="carrier,cnam"` to `include="carrier"` and run the verifier.
-The params assertion fails, which is the point: `include` names exactly the
-extra information you asked for.
+Ask only for what you use. `include="carrier"` leaves out the caller ID
+lookup, and the spec says some of the included information is billable.

@@ -62,42 +62,19 @@ tunnel such as ngrok and use that hostname. Point a number's SWML webhook at
 `https://<user>:<password>@<your-host>/parts/` and ask about brake pads. Set
 `AGENT_KIND=ai` and restart to hear the same desk on the standard model.
 
-## Verify it
-
-No network, no account.
-
-```bash
-cd ..                     # back to the recipe folder
-python verify.py
-```
-
-The verifier builds the desk on both classes, renders each with the same call
-id, and asserts the following.
-
-- the standard document's verbs are `answer`, `ai`; the Bedrock document's are `answer`, `amazon_bedrock`; both validate
-- the two `SWAIG.functions` lists are equal once each webhook URL's per-call token is set aside, and each URL points at that agent's `/swaig/` path
-- the one function is `check_stock` with `part` required
-- the Bedrock prompt's keys are exactly the standard prompt's plus `voice_id`, `temperature` and `top_p`, and every standard key is equal
-- the values are the voice the environment set, `tiffany`, and 0.7 and 0.9
-- `AGENT_KIND=ai` makes the module's agent render `ai`; an unknown kind stops with a message naming the two choices
-- `check_stock` executed on each agent returns the same exact reply for a stocked part, an out-of-stock part and an unknown one
-- the bundled schema has an `AmazonBedrock` definition
-
 ## Limitations
 
-You prove the documents and the handler. What the Bedrock model does with the
-prompt and the voice, and how it sounds, are the platform's side of a live
-call. The tool keeps the SDK's `secure` default, so each render carries a
-per-call token in its webhook URL; the verifier compares the URLs without it.
+The tests behind this recipe cover the documents and the handler. What the
+Bedrock model does with the prompt and the voice, and how it sounds, are the
+platform's side of a live call. The tool keeps the SDK's `secure` default, so
+each render carries a per-call token in its webhook URL.
 
 `BedrockAgent` drops `barge_confidence`, `presence_penalty` and
 `frequency_penalty` from the prompt if you set them; the comment in
-`agents/bedrock.py` calls them text-model settings. The verifier sets none, so it does not
-exercise that.
+`agents/bedrock.py` calls them text-model settings. This recipe sets none of
+them.
 
 ## What to change first
 
-Give the Bedrock desk a different tool description in `configure()` by
-branching on `isinstance(agent, BedrockAgent)`, and run the verifier. The
-functions-equal assertion fails. The recipe's point is that you do not have to
-branch.
+Change the prompt and the tool in `configure()`. One function sets up both
+desks, so you do not have to branch on which model answers.

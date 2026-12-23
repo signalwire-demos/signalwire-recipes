@@ -6,10 +6,10 @@
 
 ## What this demonstrates
 
-The vendored REST spec's `POST /api/pubsub/tokens` requires two fields. `ttl`
-is "The maximum time, in minutes, for which the access token will be valid.
-Between 1 and 43,200 (30 days)". `channels` is "User-defined channel names.
-Each channel is an object with `read` and/or `write` properties". It also takes
+The REST spec's `POST /api/pubsub/tokens` requires two fields. `ttl` is "The
+maximum time, in minutes, for which the access token will be valid. Between 1
+and 43,200 (30 days)". `channels` is "User-defined channel names. Each channel
+is an object with `read` and/or `write` properties". It also takes
 `member_id`, "The unique identifier of the member", and `state`, "An arbitrary
 JSON object available to store stateful application information in". It
 answers with a `token`. So the token is where the permissions live: a reader's
@@ -78,39 +78,16 @@ The browser side is the Browser SDK's PubSub client: it takes the token,
 subscribes to the channel, and receives what a publisher sends. That client is
 outside this recipe; the token it needs is what this recipe mints.
 
-## Verify it
-
-No network, no account.
-
-```bash
-cd ..                     # back to the recipe folder
-python verify.py
-```
-
-The verifier swaps the SDK's HTTP layer for a recorder and drives the Flask
-route with its test client. It asserts the following.
-
-- `reader_token` and `publisher_token` each make one `POST` to the documented PubSub tokens path
-- the reader body is exactly `ttl` 60, the member id, the channel with `read` true and `write` false, and a `state`
-- the publisher body is the same shape with `write` true
-- the spec requires exactly `ttl` and `channels`, and describes `ttl` in minutes with the 43,200 bound
-- the spec describes `channels` as objects with `read` and/or `write`, documents `member_id` and `state`, and answers with `token`
-- the route returns exactly the token and the channel name, and mints a reader by default
-- the route mints a publisher only for a request carrying the board's key, and the two route bodies carry their own member ids in full
-- the server refuses a request that asks to publish without the key, or with the wrong key, with 403, and mints nothing
-- the server refuses a request without a member id with 400 and mints nothing, and no request carries the API token
-
 ## Limitations
 
-You prove the tokens and the route. Whether a subscribed browser receives a
-publish is the Browser SDK's and the platform's side. The token gates who may
-publish; it does not deliver anything by itself.
+The tests behind this recipe cover the tokens and the route. Whether a
+subscribed browser receives a publish is the Browser SDK's and the platform's
+side. The token gates who may publish; it does not deliver anything by itself.
 
 `state` is yours to define. The spec only says it must be valid JSON with a
 size limit.
 
 ## What to change first
 
-Give the reader's channel `write` true and run the verifier. The reader body
-assertion fails. A customer's phone that can write to the board is the bug this
-split of two token shapes exists to prevent.
+Name the channels after your own events. Keep `write` false on the reader's
+token, or a customer's phone can write to the board.

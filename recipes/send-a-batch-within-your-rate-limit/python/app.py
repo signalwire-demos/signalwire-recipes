@@ -9,7 +9,7 @@ Messaging queue". So a batch that sends faster than its number's rate is not
 faster, it is queued, and a burst that fills the queue loses what did not fit.
 
 This pacer sends one message per interval for the number type, so the queue
-never builds. The clock and the sleep are arguments, so the verifier can run
+never builds. The clock and the sleep are arguments, so a test can run
 it in no time at all.
 
 Written against signalwire-sdk 3.0.1 (RestClient). The 3.0.1 client has no

@@ -88,39 +88,11 @@ npm start
 Send a text with `status_callback` set to `STATUS_URL` (the REST send in
 `send-an-sms` shows where). Text a landline, and the phone rings.
 
-## Verify it
-
-No network, no account.
-
-```bash
-python verify.py          # from the recipe folder, not python/
-```
-
-The HTTP layer is replaced by a recorder and the marker directory sits in a
-temp directory. The verifier posts seven signed callbacks and asserts the
-following.
-
-- `undelivered` places one dial: a documented POST whose params are all in the SWML variant and include its required `from` and `swml`
-- the inline document validates and is `answer`, `play` of a `say:` carrying the body, `hangup`
-- a body with a newline is spoken on one line, and the rendered `play` url carries no newline
-- the marker for a message id already exists when its dial goes out, so the claim comes before the spend
-- the same callback again places nothing and answers "already handled"
-- `delivered`, `sent`, an event with no id and an event with no recipient each place nothing, with the reason naming why
-- `failed` for a third message places a second call with its own body
-- an unsigned callback, a bad signature, and an empty SHA-256 header beside a valid SHA-1 are all 403
-- a SHA-256 signature is accepted, and so is a callback whose URL carries a query, signed over that query
-- a query carrying an encoded space is accepted, so the signature is over the raw query and not a re-serialised one
-- a dial whose response never arrives keeps its claim, so the same callback afterwards places nothing
-- a `STATUS_URL` that already carries a query is signed once, on both surfaces
-- the spec requires `id`, `status`, `to` and `body`, its status enum holds all four statuses used here, and it calls the callbacks advisory and best-effort
-- the TypeScript surface places the same two calls, claims before it dials, and signs a tagged URL once
-- a failed dial on the TypeScript surface answers 500 rather than ending the process, and the request after it is served and finds the claim
-
 ## Limitations
 
-The verifier proves the requests, not the ring. Whether a call is answered,
-and whether a machine picks up, is a live question; `detect-an-answering-machine`
-is the next step for the machine case.
+The tests behind this recipe cover the requests, not the ring. Whether a call
+is answered, and whether a machine picks up, is a live question;
+`detect-an-answering-machine` is the next step for the machine case.
 
 The customer sees `VOICE_FROM`, not the number that texted them. A voice call
 needs a voice-capable number, and the two are often different; put a number
@@ -142,6 +114,6 @@ really happened.
 
 ## What to change first
 
-Add `"sent"` to `FALLBACK_ON` and run the verifier. The `sent` row fails,
-because a text that merely left the platform is not a text that failed. Every
+Choose which statuses place a call by editing `FALLBACK_ON`. Leave `sent` out
+of it: a text that has left the platform has not failed. With it in, every
 recipient would get a phone call for a message still on its way.

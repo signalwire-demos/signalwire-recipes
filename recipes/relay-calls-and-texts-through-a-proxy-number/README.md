@@ -94,35 +94,15 @@ curl -X POST https://your-host/pair -H "X-Proxy-Key: $PROXY_ADMIN_KEY" \
 
 Either party calls or texts the proxy and reaches the other.
 
-## Verify it
-
-No network, no account.
-
-```bash
-python verify.py          # from the recipe folder, not python/
-```
-
-The verifier drives the Flask routes with payloads shaped like the spec's two
-inbound webhooks and asserts the following.
-
-- `/pair` refuses a missing and a wrong key with 403 and writes nothing, and with the key writes both directions of the session
-- after a module reload, a call from either party renders one `connect` to the other with `from` the proxy, and a stranger's call renders `answer`, a spoken not-active line and `hangup`
-- a text from either party renders one `reply` to the other from the proxy carrying the body, and a stranger's text renders an empty document
-- the call documents validate against the bundled schema, and the schema's description of `connect.from` is what this README quotes
-- the message documents are checked against the documented Messaging method set instead, because the bundled schema is the Calling one, and `send_sms` is not in that set
-- both webhook payloads carry every field the spec requires, and the spec requires `from` and `to` on each
-- both webhook routes refuse an unauthenticated POST with 401
-- re-pairing Alice with Carol removes Bob's route back to her: Bob's next call hears the not-active line and his text sends nothing
-- the TypeScript surface, on a real port, pairs behind the same key, renders the same six documents, and returns the same 401s
-
 ## Limitations
 
 A participant is in one pairing at a time on a given proxy. Pairing A with C
 removes B's route back to A, or B could keep reaching A while A's replies went
 to C. Two pairings for one person need two proxy numbers.
 
-The verifier proves the documents, not the display. Whether a phone shows the
-proxy number depends on the carriers between the platform and that phone.
+The tests behind this recipe cover the documents, not the display. Whether a
+phone shows the proxy number depends on the carriers between the platform and
+that phone.
 
 Sessions here never expire. A real pairing has a lifetime, and the table that
 replaces the file should carry one.
@@ -133,6 +113,5 @@ traffic and needs a registered campaign.
 
 ## What to change first
 
-Change `"from": proxy` to `"from": caller` in `call_document` and run the
-verifier. The document validates and the assertion fails, which is the point:
-that one field is the difference between a relay and a leak.
+Set your own proxy number. Keep `"from": proxy` in `call_document`: that one
+field is the difference between a relay and a leak.

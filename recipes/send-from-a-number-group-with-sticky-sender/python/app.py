@@ -1,6 +1,6 @@
 """Send from a number group with sticky sender.
 
-A number group is a pool of your numbers. The vendored REST spec documents
+A number group is a pool of your numbers. The REST spec documents
 `sticky_sender` on the group as "Whether the number group uses the same 'From'
 number for outbound requests to a number, or chooses a random one." You add
 members by phone-number id. A send then names the group instead of a number.

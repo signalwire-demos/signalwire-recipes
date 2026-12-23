@@ -65,35 +65,18 @@ The webhook needs a public HTTPS URL. For a local run, expose port 3000 with a
 tunnel such as ngrok and use that hostname. Point a number's SWML webhook at
 `https://<user>:<password>@<your-host>/intake/`.
 
-## Verify it
-
-No network, no account.
-
-```bash
-python verify.py          # from the recipe folder, not python/
-```
-
-It renders and validates the SWML, then asserts the following.
-
-- the three steps appear in order; each names one `functions` entry and carries the exact `step_criteria` sentence
-- each step but the last names only its successor in `valid_steps`, so `next_step` has no backward or skip target
-- the last step carries `end` and no `valid_steps`
-- an inadequate answer returns `INCOMPLETE` with no action; a usable one emits `set_global_data`, tested at the five and six character boundary and at one and two words
-- `gather_info` does not appear in the SDK's bundled schema
-- the last handler's reply tells the model to say the request is recorded
-- a step naming a destination that does not exist fails `validate()`, logs `ai_verb_config_error` naming it, and the render raises a schema error for the missing prompt
-
 ## Limitations
 
-A step is not a security boundary. `step_criteria` is a sentence the model judges,
-and `valid_steps` shapes the tool it is offered. What the verifier proves is the
-document: one tool per step, one edge per step. Anything that must not happen
-early belongs in a handler.
+A step is not a security boundary. `step_criteria` is a sentence the model
+judges, and `valid_steps` shapes the tool it is offered. What you can rely on
+is the document: one tool per step, one edge per step. Anything that must not
+happen early belongs in a handler.
 
-The verifier shows `gather_info` is absent from the SDK's bundled schema, so a
-document using it cannot be validated offline. This recipe does not use it.
+`gather_info` is absent from the SDK's bundled schema, so a document using it
+cannot be validated offline. This recipe does not use it.
 
 ## What to change first
 
-Give `vehicle` a `valid_steps` of `["problem", "location"]` and run the verifier.
-It fails on the backward edge: the document now offers the model a way back.
+Write your own steps, with one entry in each step's `valid_steps`. Give
+`vehicle` both `problem` and `location`, and the document offers the model a
+way back.

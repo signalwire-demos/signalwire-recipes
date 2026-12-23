@@ -61,31 +61,17 @@ share one origin. Open the page twice with different `?user=` and `?name=`
 values to see two people in one thread. The room has to exist first;
 `create-a-video-room-and-join-from-the-browser` creates it.
 
-## Verify it
-
-```bash
-python verify.py          # from the recipe folder, not python/
-```
-
-With the HTTP layer recorded, the verifier asserts:
-
-- the route makes one POST to `/api/fabric/subscribers/tokens` with `reference` and `display_name`, and every field sent is documented
-- the response carries the minted token and the room's address, never the project API token
-- a request naming no user is a 400 and sends nothing
-- the page dials the destination and uses `call.address$`, `textMessages$`, `values$`, `hasMore$`, `loadMore()` and `sendText()`
-- `index.html` loads the script and carries every element the script looks up, and the dev server forwards `/token`
-- with `typescript/node_modules` present, the page type-checks against the installed Browser SDK
-
 ## Limitations
 
 The Browser SDK this uses is a release candidate, `4.0.0-rc.2`. `sendText()`
 resolves when the platform accepts the message; there is no delivered or read
 signal, so that state is yours to keep if you need it. The guide documents the
 thread with Subscriber Access Tokens. Whether a Guest token can post to it is
-not documented, so this recipe does not claim it. A private message between two
-participants goes to that participant's own address, which the page does not
-show. The verifier proves the token request and the page's use of the
-documented members; what the thread does on a live call is live behaviour.
+not documented, so this recipe does not claim it. A private message between
+two participants goes to that participant's own address, which the page does
+not show. The tests behind this recipe cover the token request and the page's
+use of the documented members. What the thread does on a live call is live
+behaviour.
 
 ## What to change first
 

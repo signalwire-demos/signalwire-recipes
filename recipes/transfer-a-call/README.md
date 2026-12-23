@@ -47,21 +47,12 @@ Python:
 ```bash
 cd python
 pip install -r requirements.txt
+cp ../.env.example .env          # set SWML_BASIC_AUTH_PASSWORD
 TRANSFER_TO=+1555... python app.py            # temporary: the call comes back
 PERMANENT=true TRANSFER_TO=+1555... python app.py
 ```
 
 Point a phone number's SWML webhook at `https://<user>:<password>@<your-host>/transfer/`.
-
-## Verify it
-
-```bash
-python verify.py          # from the recipe folder, not python/
-```
-
-Both surfaces validate against the SWML schema. The verifier asserts `connect` is
-followed by a return path, that `PERMANENT=true` adds `transfer_after_bridge`, and
-that the SIP variant carries the custom headers.
 
 ## What to change first
 

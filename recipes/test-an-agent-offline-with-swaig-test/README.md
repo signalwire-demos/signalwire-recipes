@@ -37,13 +37,10 @@ so the same handler code that will run on a call runs here. Flags such as
 `--custom-data` sets `global_data`; `--simulate-serverless` runs the agent as
 a Lambda, Cloud Function, Azure Function or CGI handler would.
 
-The verifier does not use the installed script. It runs the same entry point as
-a subprocess, `python -m signalwire.cli.swaig_test_wrapper`, so it proves the
-CLI against the SDK it loaded.
+If the `swaig-test` script is not on your path, `python -m
+signalwire.cli.swaig_test_wrapper` is the same entry point.
 
 ## Run it
-
-Run the verifier first (below): it refuses to run once a `.env` exists.
 
 ```bash
 cd python
@@ -57,25 +54,6 @@ python app.py                    # when you are ready to serve it for real
 Importing `app.py` runs its `load_dotenv()`, so the basic-auth pair in `.env`
 reaches the agent the same way it does when you serve it.
 
-## Verify it
-
-No network, no account.
-
-```bash
-cd ..                     # back to the recipe folder
-python verify.py
-```
-
-The verifier runs the CLI as a subprocess against `python/app.py`, four times,
-and asserts the following.
-
-- `--dump-swml --raw` prints JSON that validates against the bundled schema and carries exactly one tool, `check_hours`
-- `--list-tools` prints the tool's block: its description line, `Parameters:`, then `day (string) (required)` with its description, and no second tool
-- `--exec check_hours --day saturday` prints `RESULT:` and then the handler's exact response on the `FunctionResult:` line
-- `--exec check_hours --day someday` prints the handler's `INVALID` refusal the same way
-- the child process gets an environment with only the SDK path and a fixed verifier-only basic-auth pair, so no account credential is in reach
-- the verifier refuses to run if a `.env` exists anywhere `load_dotenv()` searches: `python/`, the recipe folder, or a parent
-
 ## Limitations
 
 `swaig-test` runs your handler; it does not run the model. It cannot tell you
@@ -86,6 +64,6 @@ those documents with the schema instead.
 
 ## What to change first
 
-Change `"saturday": "9 to 5"` to `"9 to 4"` in `HOURS` and run the verifier. The
-`--exec` assertion fails with the new text, which is the point: the CLI ran the
-handler you edited a moment ago, before any call did.
+Change `"saturday": "9 to 5"` to `"9 to 4"` in `HOURS` and run the `--exec`
+command again. It prints the new hours: the CLI ran the handler you edited a
+moment ago, before any call did.

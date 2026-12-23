@@ -59,24 +59,6 @@ code of yours to decide something, this recipe stops being the right shape and
 There is nothing to run locally. In the Dashboard, create a SWML Script,
 paste `swml/agent.yaml`, and set a phone number's handler to that script.
 
-## Verify it
-
-No network, no account:
-
-```bash
-python verify.py          # from the recipe folder, not python/
-```
-
-The document validates against the SDK's bundled SWML schema. The verifier
-asserts:
-
-- the verbs are `answer`, `ai`, `hangup`
-- the agent has both a prompt and a post-prompt with a destination
-- there is no `SWAIG` block at all, so no tool needs a handler of yours
-- the post-prompt URL is the only URL in the agent, and it is a sink
-- both timeouts are set, so an abandoned call ends
-- the recogniser is given the proper noun as a hint
-
 ## Limitations
 
 No tools means no lookups, no bookings written anywhere, and no validation. The

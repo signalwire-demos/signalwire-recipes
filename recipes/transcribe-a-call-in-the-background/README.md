@@ -6,8 +6,8 @@
 
 ## What this demonstrates
 
-The vendored REST spec has a `calling.transcribe` variant of the call command.
-Its params require `control_id` and take a `status_url`, "An HTTP or HTTPS URL
+The REST spec has a `calling.transcribe` variant of the call command. Its
+params require `control_id` and take a `status_url`, "An HTTP or HTTPS URL
 that receives the status callback when the transcription completes".
 `calling.transcribe.stop` takes the same `control_id`. The spec also documents
 what may arrive: the transcribe status callback, whose `event_type` is
@@ -46,13 +46,13 @@ POST https://<your-host>/transcripts
 ```
 
 `record` reads `text` with `.get`, because the spec omits it when nothing was
-transcribed, whichever status the event carries; the verifier's failed fixture
-omits it. Before `record` runs, the route checks SignalWire's signature over
-the request, `hex(HMAC(signing_key, url + raw_body))`, as
-`signalwire.com/docs/swml/guides/webhook-security` documents it and
-`verify-a-webhook-signature` explains, so a forged callback cannot overwrite a
-transcript. `GET /transcripts/<call_id>` serves what arrived, or `pending`
-until something does, to a caller with your `READ_TOKEN` as a bearer token.
+transcribed, whichever status the event carries. Before `record` runs, the
+route checks SignalWire's signature over the request, `hex(HMAC(signing_key,
+url + raw_body))`, as `signalwire.com/docs/swml/guides/webhook-security`
+documents it and `verify-a-webhook-signature` explains, so a forged callback
+cannot overwrite a transcript. `GET /transcripts/<call_id>` serves what
+arrived, or `pending` until something does, to a caller with your `READ_TOKEN`
+as a bearer token.
 
 ## Run it
 
@@ -80,34 +80,13 @@ from `.env`; `load_dotenv()` loads it into the app, not into your shell:
 curl -H "Authorization: Bearer YOUR_READ_TOKEN" "https://YOUR_HOST/transcripts/CALL_ID"
 ```
 
-## Verify it
-
-No network, no account.
-
-```bash
-cd ..                     # back to the recipe folder
-python verify.py
-```
-
-The verifier swaps the SDK's HTTP layer for a recorder and drives the Flask app
-with its test client. It asserts the following.
-
-- `start` and `stop` each make one `POST` to the documented calling path, and each body equals one expected object
-- the spec's two variants require exactly `control_id`, and every param sent is documented
-- the spec's callback has exactly two event types, and it says `text` is omitted when there is no transcribed text
-- two fixture callbacks, one completed with text and one failed without it, carry every required field at both levels and nothing undocumented
-- the route refuses an unsigned callback, and one signed with another key, with 403, and the store stays empty
-- a callback signed with the SHA-256 header is accepted; a valid SHA-1 signature beside an empty SHA-256 header is refused, because the header that is present decides
-- a read without the bearer token is refused with 401
-- an unknown call reads as pending; after the signed callbacks, the completed call reads back its text and the failed one reads back no text
-- a status URL configured with its own query string is signed as that URL, once; a signature over the query appended twice is refused
-
 ## Limitations
 
-You prove the requests and the handler against the documented shapes. What the
-platform transcribes, and when the callback arrives, are the platform's side of
-a live call. The spec calls the callback best-effort, so a transcript that
-never arrives is a case your job has to expect.
+The tests behind this recipe cover the requests and the handler against the
+documented shapes. What the platform transcribes, and when the callback
+arrives, are the platform's side of a live call. The spec calls the callback
+best-effort, so a transcript that never arrives is a case your job has to
+expect.
 
 SWML has a `transcribe` verb for the same job at document time, but it is
 absent from the 3.0.1 bundled schema. This recipe cannot prove it offline, so
@@ -115,6 +94,5 @@ it uses the REST command instead.
 
 ## What to change first
 
-Change `record` to read `params["text"]` and run the verifier. The failed
-callback raises `KeyError`, because the spec omits the field, which is why the
-handler reads it with `.get`.
+Store the transcripts somewhere that survives a restart. Keep reading `text`
+with `.get`, because the spec omits it when nothing was transcribed.

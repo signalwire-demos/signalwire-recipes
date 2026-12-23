@@ -10,7 +10,7 @@ The SDK's REST client has no wrapper for this path in 3.0.1, so the request
 goes through the HTTP client the namespaces share.
 
 Written against signalwire-sdk 3.0.1 (RestClient) and the REST spec as
-published on 2026-12-16, vendored as tools/openapi/rest-2026-12.json.
+published on 2026-12-16.
 
     python app.py text +15551230100 "Your order has shipped."
     python app.py card +15551230100

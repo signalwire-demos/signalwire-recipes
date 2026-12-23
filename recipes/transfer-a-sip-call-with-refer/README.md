@@ -10,8 +10,7 @@ There are two ways to move a call that came in over SIP. `calling.transfer`
 sends it to a new destination through the platform. `calling.refer` sends a SIP
 REFER instead, which is the SIP protocol's own transfer.
 
-The vendored REST spec, `tools/openapi/rest.json`, is the authority for the
-shape.
+SignalWire's REST spec is the authority for the shape.
 
 - `calling.refer` requires `device`, and the device requires both `type` and
   `params`.
@@ -79,31 +78,11 @@ The call has to be a SIP call for a REFER to mean anything. Take the call id
 from a status callback or a tool webhook, and point `status_url` at a route of
 yours if you want the lifecycle events.
 
-## Verify it
-
-No network, no account.
-
-```bash
-python verify.py          # from the recipe folder, not python/
-```
-
-The verifier swaps the SDK's HTTP layer for a recorder, refers twice, and
-asserts the following.
-
-- a `tel:` destination and a `sips:` from both raise before any request is made
-- `calling.refer` requires `device`, and the device requires `type` and `params`
-- the device type enum is exactly `["sip"]`, and the recipe's value is in it
-- the SIP params require `to`, whose description carries the `sip:` rule, and `from` carries the same rule for when it is present
-- `username`, `password` and `status_url` are documented
-- the spec's command table row for `calling.refer` says what the README says it says
-- the first body carries the optional `from` and `status_url`, the second carries neither, as absent keys
-- the TypeScript surface sends those same two bodies and refuses the same URIs
-
 ## Limitations
 
-The verifier proves the request, not the transfer. Whether the far end accepts
-a REFER, and what it does with it, belongs to that endpoint and its
-configuration.
+The tests behind this recipe cover the request, not the transfer. Whether the
+far end accepts a REFER, and what it does with it, belongs to that endpoint
+and its configuration.
 
 The spec documents no `to` for a non-SIP destination here. Moving a call to a
 phone number is `calling.transfer`, in
@@ -111,6 +90,5 @@ phone number is `calling.transfer`, in
 
 ## What to change first
 
-Change `DEVICE_TYPE` to `"pstn"` and run the verifier. The enum assertion
-fails, which is the point: the spec documents one device type for a REFER, and
-a second one would be an invention.
+Set the transfer target to your own SIP address. Leave `DEVICE_TYPE` as `sip`,
+the one device type the spec documents for a REFER.

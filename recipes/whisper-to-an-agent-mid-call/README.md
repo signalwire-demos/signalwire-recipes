@@ -61,25 +61,6 @@ Point a supervisor-only number's SWML webhook at
 `https://<user>:<password>@<your-host>/supervisor/`, and put the supervisors'
 own numbers in `SUPERVISORS`.
 
-## Verify it
-
-No network, no account:
-
-```bash
-python verify.py          # from the recipe folder, not python/
-```
-
-It renders the SWML and runs the handler, asserting:
-
-- nothing in the document joins a conference; only the handler does
-- the emitted `join_conference` carries `coach` set to that agent's call id
-- the supervisor is `muted` and joins with `beep: "false"`
-- `start_on_enter` is false, and `end_on_exit` is absent, which is its default
-- a second agent resolves to a different call id, so the mapping is real
-- three ways of naming an agent who is not on a call are refused, and the
-  refusal names who is available
-- three callers who are not supervisors are refused before any lookup happens
-
 ## Limitations
 
 `coach` needs a call ID, and this recipe keeps a hard-coded map of them. In

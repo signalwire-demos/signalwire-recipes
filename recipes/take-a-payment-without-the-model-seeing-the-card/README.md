@@ -76,26 +76,6 @@ at `https://<user>:<password>@<your-host>/billing/` and call it.
 `charge` is a stand-in that approves every card except `4000000000000002`, so
 use test card numbers only.
 
-## Verify it
-
-No network, no account.
-
-```bash
-python verify.py          # from the recipe folder, not python/
-```
-
-It asserts the following on both surfaces.
-
-- `take_payment` declares no parameters, and an amount sent anyway changes nothing
-- its result is the `pay` document with `transfer` beside it, for the billed amount
-- a caller with no bill gets `NO_BILL` and no payment
-- the connector accepts a request signed with either documented digest
-- it refuses a missing signature, another key, another URL, a changed amount, and a bad SHA-256 beside a good SHA-1
-- the same transaction sent twice is charged once
-- nothing either server prints or answers contains a full card number or security code
-
-It does not place a call, so the keypad prompts are SignalWire's to prove.
-
 ## Limitations
 
 This does not make you PCI compliant. Your connector receives the full card

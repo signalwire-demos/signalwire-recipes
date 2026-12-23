@@ -9,8 +9,7 @@ handlers. The receptionist also sets its voice and wires its transfer.
   SurveyAgent        asks scripted questions in order, validates each answer
                      against its type, logs it
 
-PREFAB selects which one this process serves. Both are built here so the
-verifier can prove both.
+PREFAB selects which one this process serves. Both are built here.
 
 Written against signalwire-sdk 3.0.1.
 """

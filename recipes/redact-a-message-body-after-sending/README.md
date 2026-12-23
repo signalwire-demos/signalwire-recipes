@@ -6,14 +6,14 @@
 
 ## What this demonstrates
 
-`PATCH /api/messaging/messages/{message_id}` with `{"body": ""}` redacts the body
-of a message you already sent. The vendored REST spec says the endpoint "clears
-the message body for compliance, privacy, or moderation purposes". It says "the
-only accepted value for `body` is an empty string", and the platform rejects
-anything else with `body_must_be_empty`. Per the spec, messages still `queued`
-or `initiated` "cannot be redacted", while `delivered`, `undelivered` and
-`failed` "are eligible". Once redacted, "the original body is overwritten and
-cannot be recovered".
+`PATCH /api/messaging/messages/{message_id}` with `{"body": ""}` redacts the
+body of a message you already sent. The REST spec says the endpoint "clears
+the message body for compliance, privacy, or moderation purposes". It says
+"the only accepted value for `body` is an empty string", and the platform
+rejects anything else with `body_must_be_empty`. Per the spec, messages still
+`queued` or `initiated` "cannot be redacted", while `delivered`, `undelivered`
+and `failed` "are eligible". Once redacted, "the original body is overwritten
+and cannot be recovered".
 
 The SDK's REST client wraps no method for this path in 3.0.1. The recipe sends
 the request through the `HttpClient` that `RestClient` builds once and shares
@@ -55,34 +55,16 @@ python app.py <message_id>
 There is no server to expose; the script speaks to the REST API and exits. Take
 the id from the send response of a message the platform has already delivered.
 
-## Verify it
-
-No network, no account.
-
-```bash
-python verify.py          # from the recipe folder, not python/
-```
-
-The verifier swaps the SDK's HTTP layer for a recorder, calls `redact`, and
-asserts the following.
-
-- exactly one `PATCH` to the documented path for the id, with the body `{"body": ""}`
-- the spec documents the path and body, and its required list is exactly `body`
-- the spec's description of `body` says it must be an empty string
-- the spec's description of the operation says it clears the body and that the original cannot be recovered
-- that description puts `queued` and `initiated` on the refused side and `delivered`, `undelivered` and `failed` on the eligible side
-- the spec's 200 response schema carries `id`, `body`, `status`, `direction`, `from`, `to` and `created_at`
-
 ## Limitations
 
-The verifier proves the request. Whether a given message is eligible depends on
-its state at the moment you send the PATCH.
+The tests behind this recipe cover the request. Whether a given message is
+eligible depends on its state at the moment you send the PATCH.
 
 Redaction changes SignalWire's copy. It cannot recall a copy the carrier
 already delivered to a handset.
 
 ## What to change first
 
-Change `{"body": ""}` to `{"body": "[redacted]"}` and run the verifier. The body
-assertion fails, and on a live call the platform would answer
-`body_must_be_empty`: this endpoint clears, it does not edit.
+Decide when to redact, such as once a delivery receipt arrives. Keep the body
+an empty string. For anything else the platform answers `body_must_be_empty`:
+this endpoint clears, it does not edit.

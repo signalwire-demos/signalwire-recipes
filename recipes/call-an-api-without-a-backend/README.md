@@ -48,23 +48,6 @@ python app.py
 Point a phone number's SWML webhook at `https://<user>:<password>@<your-host>/catalogue/`, using the credentials you set. Without them the request is refused. Open
 Library needs no key, so it works as written.
 
-## Verify it
-
-No network, no account:
-
-```bash
-python verify.py          # from the recipe folder, not python/
-```
-
-It renders the SWML and asserts:
-
-- the function carries a `data_map` and no `url` of ours
-- the request is `GET` with `${args.isbn}` templated into the path
-- the webhook's own output holds the `${response.title}` template
-- the top-level output is the fallback, with no `${response.*}` in it
-- the SDK refuses to run the tool locally, naming SignalWire as the executor
-- the hand-written SWML surface is the same artifact, not a paraphrase
-
 ## Limitations
 
 Templating is the only transform available. There is no place to put a

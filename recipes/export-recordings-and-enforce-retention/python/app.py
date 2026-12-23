@@ -1,6 +1,6 @@
 """Export recordings and enforce retention.
 
-SignalWire keeps call recordings until you delete them. The vendored REST spec
+SignalWire keeps call recordings until you delete them. The REST spec
 lists them at `GET /api/relay/rest/recordings`, each with an `id`, a
 `created_at`, a `url` "of the recording file" and a `duration_in_seconds`, and
 removes one with `DELETE /api/relay/rest/recordings/{id}`, which answers 204.

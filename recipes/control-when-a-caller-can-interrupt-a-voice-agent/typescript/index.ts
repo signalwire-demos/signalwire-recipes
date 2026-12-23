@@ -6,8 +6,7 @@
  * `barge_min_words` how many words it takes, `static_greeting_no_barge`
  * protects the greeting, and `end_of_speech_timeout`, `first_word_timeout` and
  * `speech_event_timeout` decide when the caller has finished. The schema bounds
- * each one, and the verifier proves the rendered document carries exactly
- * these keys within those bounds.
+ * each one.
  *
  * Written against @signalwire/sdk 2.0.5.
  *
@@ -56,7 +55,7 @@ const envBool = (name: string, fallback: boolean) => {
 export const GREETING = "Ridgeline Cycles, how can I help?";
 
 // The turn-taking settings. Each is documented on ai.params; the schema holds
-// the bounds the verifier checks, and the defaults where it states one.
+// the bounds, and the defaults where it states one.
 export const TURN_TAKING: Record<string, string | number | boolean> = {
   // what static_greeting_no_barge below refers to
   static_greeting: GREETING,

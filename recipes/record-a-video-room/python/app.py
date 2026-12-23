@@ -1,6 +1,6 @@
 """Record a video room.
 
-`record_on_start` on a room is the switch. The vendored REST spec describes it
+`record_on_start` on a room is the switch. The REST spec describes it
 as "Specifies whether to start recording a Room Session when one is started
 for this Room." The recordings are then REST objects.
 `GET /api/video/room_sessions` lists sessions with their ids.

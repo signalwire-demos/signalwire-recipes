@@ -12,8 +12,7 @@ holding the call id can start one with `POST /api/calling/calls` and
 it chose. That is how an agent desktop with a Pause recording button works
 when the call itself was set up somewhere else.
 
-The vendored REST spec, `tools/openapi/rest.json`, is the authority for the
-shapes.
+SignalWire's REST spec is the authority for the shapes.
 
 - `calling.record` requires `control_id` and `record`, and `record` requires
   `audio`. The audio params include `stereo`, `direction`, `format` and
@@ -28,9 +27,6 @@ shapes.
   omits the paused audio from the file, `silence` replaces it with silence and
   keeps the timing.
 - `calling.record.resume` and `calling.record.stop` require only `control_id`.
-
-The verifier proves the five requests. The spec is the authority for what the
-platform does with them.
 
 ## How it works
 
@@ -93,30 +89,10 @@ Take the call id from a tool webhook, a status callback, or the `dial`
 response. There is no server to expose for the commands themselves. The
 `status_url` is where the platform may send the URL of the finished recording.
 
-## Verify it
-
-No network, no account.
-
-```bash
-python verify.py          # from the recipe folder, not python/
-```
-
-The verifier swaps the SDK's HTTP layer for a recorder, calls the four helpers
-plus a `start` with no status URL, and asserts the following.
-
-- each helper adds exactly one `POST` to the documented calling path
-- `calling.record` requires `control_id` and `record`, `record` requires `audio`, and every audio key sent is a documented `RecordAudioParams` property
-- the sent `format` and `direction` are in the spec's enums
-- the REST defaults for `initial_timeout`, `end_silence_timeout` and `terminators` are 4, 0.5 and `#`, the bundled SWML schema's `record_call` defaults them to 0, 0 and the empty string, and the recipe sends the second set
-- `calling.record.pause` requires `control_id`, its `behavior` enum is exactly `skip` and `silence`, and the sent value is one of them
-- resume and stop require only `control_id`
-- each body equals the expected `{"command", "id", "params"}` shape, the five expected bodies all name one control id, and an omitted `status_url` is an absent key rather than a null
-- the TypeScript surface, driven through the same recorder seam, sends those same five bodies
-
 ## Limitations
 
-The verifier proves the requests, not the file. Whether the pause reads as a
-gap of silence is what the finished recording shows.
+The tests behind this recipe cover the requests, not the file. Whether the
+pause reads as a gap of silence is what the finished recording shows.
 
 Pausing the recording does not pause the call. The caller keeps talking; only
 the file stops filling.
@@ -127,6 +103,6 @@ recording.
 
 ## What to change first
 
-Change `PAUSE_BEHAVIOR` to `"skip"` and run the verifier. The exact body
-comparison fails on `behavior`, which is the point: the two values produce
-different files, and the verifier pins which one this recipe ships.
+Choose what a pause leaves in the file. `silence` keeps the timing by filling
+the gap with silence, and `skip` leaves the paused audio out. Set
+`PAUSE_BEHAVIOR` to the one you want.

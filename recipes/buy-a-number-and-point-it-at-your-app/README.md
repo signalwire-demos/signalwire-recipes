@@ -40,20 +40,6 @@ python app.py search 415
 python app.py buy +14155550123 https://<your-host>/ivr
 ```
 
-## Verify it
-
-```bash
-python verify.py          # from the recipe folder, not python/
-```
-
-With the HTTP layer replaced by a recorder, `provision()` must make exactly three
-requests in order:
-
-- `GET` search, then `POST` purchase, then `PUT` update
-- each checked against `tools/openapi/rest.json` for path, method, documented
-  fields and required fields
-- the URL the number is pointed at is the one passed in
-
 ## What to change first
 
 Point the number at the `build-an-ivr-menu` document, then add

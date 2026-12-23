@@ -54,16 +54,6 @@ PUBLIC_URL=https://<your-host> QUEUE_NAME=support python app.py
 Point the callers' number at `https://<your-host>/caller` and the agents'
 number at `https://<your-host>/agent`.
 
-## Verify it
-
-```bash
-python verify.py          # from the recipe folder, not python/
-```
-
-All three documents validate against the SWML schema. The verifier asserts the queue
-name, a `wait_url`, a bounded `wait_time`, the fall-through after `enter_queue`, and
-that the agent document connects to `queue:support`.
-
 ## What to change first
 
 Lower `wait_time` and put an `offer-a-callback-instead-of-a-hold` flow in the

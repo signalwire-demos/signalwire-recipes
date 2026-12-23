@@ -1,6 +1,6 @@
 """Transcribe a call in the background.
 
-Two REST commands and one webhook. The vendored REST spec's `calling.transcribe`
+Two REST commands and one webhook. The REST spec's `calling.transcribe`
 variant takes `control_id`, required, and a `status_url`.
 `calling.transcribe.stop` takes the same `control_id`. When the transcription
 is ready SignalWire may POST the transcribe status callback to `status_url`;

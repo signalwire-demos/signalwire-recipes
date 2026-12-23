@@ -64,25 +64,6 @@ python app.py
 Point a phone number's SWML webhook at
 `https://<user>:<password>@<your-host>/intake/`, using the credentials you set.
 
-## Verify it
-
-No network, no account:
-
-```bash
-python verify.py          # from the recipe folder, not python/
-```
-
-It renders the SWML and runs the handler, asserting:
-
-- `record_call` appears nowhere in the document
-- the disclosure step exposes only `record_consent`
-- a yes emits `record_call` in stereo on both directions, plus `change_step`
-- a no moves on and emits no recording
-- seven non-answers emit no recording and no transition, including
-  `yesterday`, `I can't say yes` and `perhaps, sure`
-- real refusals and real agreements still land on the right side
-- `get_balance` refuses until the question has been answered
-
 ## Limitations
 
 Consent is matched against fixed answer sets. That is thin for production: a caller

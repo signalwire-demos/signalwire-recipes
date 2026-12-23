@@ -6,17 +6,17 @@
 
 ## What this demonstrates
 
-Three REST calls the vendored spec documents. `POST /api/fabric/resources/swml_webhooks`
-creates a resource. Its one required field is `primary_request_url`, "Primary
-URL SignalWire fetches the SWML document from when the webhook fires".
-`used_for` says whether it handles calls or messages.
-`GET /api/fabric/resources/{id}/addresses` lists the resource's Fabric
-addresses, each with an `id`, a `name` and its `channels`. That an address is
-there to list is the platform's side; the recipe asks until one is.
-`POST /api/fabric/guests/tokens` requires `allowed_addresses`, "List of up to
-10 UUIDs representing the allowed Fabric addresses", takes an `expire_at`, and
-answers `201` with `token` and `refresh_token`. You reach them as
-`client.fabric.swml_webhooks.create`, `list_addresses` and
+Three REST calls the REST spec documents. `POST
+/api/fabric/resources/swml_webhooks` creates a resource. Its one required
+field is `primary_request_url`, "Primary URL SignalWire fetches the SWML
+document from when the webhook fires". `used_for` says whether it handles
+calls or messages. `GET /api/fabric/resources/{id}/addresses` lists the
+resource's Fabric addresses, each with an `id`, a `name` and its `channels`.
+That an address is there to list is the platform's side; the recipe asks until
+one is. `POST /api/fabric/guests/tokens` requires `allowed_addresses`, "List
+of up to 10 UUIDs representing the allowed Fabric addresses", takes an
+`expire_at`, and answers `201` with `token` and `refresh_token`. You reach
+them as `client.fabric.swml_webhooks.create`, `list_addresses` and
 `client.fabric.tokens.create_guest_token`.
 
 ## How it works
@@ -82,39 +82,16 @@ exits. `AGENT_URL` is the public URL of an agent you already run, for example
 URL. The browser side is `call-from-a-browser`: give its client the token and
 the address name.
 
-## Verify it
-
-No network, no account.
-
-```bash
-cd ..                     # back to the recipe folder
-python verify.py
-```
-
-You swap the SDK's HTTP layer for a recorder that answers with a resource, one
-address and one token, and you inject the clock. You call both helpers and
-assert the following.
-
-- `register` makes one `POST` to the documented SWML webhooks path with exactly `name`, `used_for`, `primary_request_url` and `primary_request_method`
-- it then asks for the resource's addresses with no body or query, and when the first answer is empty it waits a second and asks again
-- a resource that lists no address after five tries fails with a message that names the resource and the count, after four waits, and the token client saw no request
-- `guest_token` makes one `POST` to the documented guest tokens path with exactly the one address id and `expire_at` 900 seconds after the injected clock
-- a clock of zero is a clock, not a missing argument: `expire_at` is 900
-- the spec requires exactly `primary_request_url` on the resource and exactly `allowed_addresses` on the token, and says the list holds up to 10 addresses
-- `calling` and `POST` are in the spec's enums for `used_for` and the request method
-- the guest token answers `201` with `token` and `refresh_token`; the address list carries `id`, `name` and `channels`, and the fixture uses only documented fields
-
 ## Limitations
 
-You prove the requests and the documented shapes. Whether the address rings
-your agent, and what the browser hears, are the platform's side of a live call.
+The tests behind this recipe cover the requests and the documented shapes.
+Whether the address rings your agent, and what the browser hears, are the
+platform's side of a live call.
 
 A guest token is a credential. Mint it on your server per visitor and hand it
 over HTTPS; the default fifteen-minute `expire_at` here is the recipe's choice.
 
 ## What to change first
 
-Change `guest_token` to take a list of address ids as its first argument, pass
-two, and run the verifier. The exact-body assertion fails. The spec says why
-you might want that anyway: a token may allow up to ten addresses, so one page
-can reach several desks.
+Change `guest_token` to take a list of address ids if one page should reach
+several desks. A token may allow up to ten addresses.

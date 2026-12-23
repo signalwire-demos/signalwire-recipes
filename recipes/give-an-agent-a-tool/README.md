@@ -69,23 +69,6 @@ cp ../.env.example .env
 npm start            # serves /orders/ and /orders/swaig
 ```
 
-## Verify it
-
-No network, no account:
-
-```bash
-python verify.py          # from the recipe folder, not python/
-```
-
-It renders the SWML and asserts:
-
-- `get_order_status` appears in `ai.SWAIG.functions` with `order_id` required
-- the function and its parameter both carry a description the model can act on
-- the fillers reach the platform
-- a known order returns the status, date and carrier as one spoken sentence
-- an unknown order returns `NOT_FOUND` and no date from any real order
-- the TypeScript surface renders the same function definition, and its own `/swaig` route, posted the documented `argument` shape, returns the same two sentences and refuses a request without credentials
-
 ## Limitations
 
 The SDK puts tool-selection accuracy as degrading past roughly seven or eight
@@ -95,12 +78,12 @@ that, scope them per step rather than adding another (`scope-tools-per-step`).
 `secure=True` is the default, so the callback requires a SWAIG token. Leave it
 on for anything touching a real customer record.
 
-The platform posts a tool's arguments as `argument: {parsed: [args], raw}`, the
-documented SWAIG tool webhook. The TypeScript SDK's `/swaig` route in 2.0.5
-hands `argument` to the handler as posted, so a handler reading `order_id`
-would find `parsed` and `raw` instead. The surface overrides `onFunctionCall`
-to unwrap the documented shape before dispatch, and the verifier posts that
-shape. Remove the override and the known order comes back `NOT_FOUND`.
+The platform posts a tool's arguments as `argument: {parsed: [args], raw}`,
+the documented SWAIG tool webhook. The TypeScript SDK's `/swaig` route in
+2.0.5 hands `argument` to the handler as posted, so a handler reading
+`order_id` would find `parsed` and `raw` instead. The surface overrides
+`onFunctionCall` to unwrap the documented shape before dispatch. Remove the
+override and the known order comes back `NOT_FOUND`.
 
 ## What to change first
 

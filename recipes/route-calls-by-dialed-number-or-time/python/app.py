@@ -1,7 +1,7 @@
 """Route calls by dialed number or time.
 
 One SWML webhook serves several numbers. SignalWire fetches the document with
-the inbound call webhook the vendored REST spec documents. Its JSON body has a
+the inbound call webhook the REST spec documents. Its JSON body has a
 `call` that carries `to`, "The number/URI of the destination of this call", and
 `to_number` for phone calls. Your handler reads the dialed number and looks up
 that line. It checks the clock in the line's own time zone and returns the

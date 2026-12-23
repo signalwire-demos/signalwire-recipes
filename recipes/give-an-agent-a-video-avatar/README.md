@@ -58,28 +58,11 @@ face. Give the agent a Fabric address by creating a SWML webhook resource whose
 `let-a-browser-dial-your-agent-with-no-dashboard-setup` shows the steps. Then
 dial that address from a video-capable client.
 
-## Verify it
-
-No network, no account.
-
-```bash
-cd ..                     # back to the recipe folder
-python verify.py
-```
-
-The verifier renders the agent's document and validates both surfaces. It
-asserts the following.
-
-- `ai.params` holds exactly the three expected URLs, and no other `video_*` key
-- the plain-SWML surface validates and carries the same three
-- both prompts say the agent is on a video call
-- the bundled schema documents each key as a string, names its state in the description, and notes it requires a call that supports video
-- a document with a misspelt key, `video_idel_file`, still validates, which is why the second assertion lists every `video_*` key present
-
 ## Limitations
 
-You prove the document and the schema. Which clip plays when, and how the
-switch looks, are the platform's side of a live video call.
+The tests behind this recipe cover the document and the schema. Which clip
+plays when, and how the switch looks, are the platform's side of a live video
+call.
 
 The clips are files you host. The schema says nothing about format or length;
 short, loopable, and served with a correct content type is the safe reading.
@@ -90,8 +73,5 @@ Copy the names from the schema.
 
 ## What to change first
 
-The verifier sets `AVATAR_BASE_URL` to its own example before it imports the
-app, so a value in `.env` cannot override it there. Point `AVATAR_BASE_URL` in `.env` at your own
-three clips and run the agent, not the verifier, to see your face on a call.
-Change the verifier's `EXPECTED` instead and it fails, because the example is
-what it pins.
+Point `AVATAR_BASE_URL` in `.env` at your own three clips and run the agent to
+see your face on a call.

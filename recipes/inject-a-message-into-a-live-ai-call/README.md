@@ -7,15 +7,12 @@
 ## What this demonstrates
 
 `POST /api/calling/calls` with `command: calling.ai_message` addresses a call
-that is running an AI agent, by id. The body carries the call `id` at the top level and
-a `params` object. The vendored REST spec, `tools/openapi/rest.json`, describes
-the `system` role as injecting "instructions or context that modify the AI's
-behavior mid-conversation without the caller hearing it". The same params take
+that is running an AI agent, by id. The body carries the call `id` at the top
+level and a `params` object. SignalWire's REST spec describes the `system`
+role as injecting "instructions or context that modify the AI's behavior
+mid-conversation without the caller hearing it". The same params take
 `global_data`, "arbitrary JSON data to merge into the AI session's global data
 store", or `reset`, with `full_reset` and a new `system_prompt`.
-
-The verifier proves the request. The spec is the authority for what the
-platform does with it.
 
 ## How it works
 
@@ -64,32 +61,17 @@ python app.py <call_id> "The caller is a returning customer."
 Take the call id from a tool webhook of a call that is running an AI agent.
 There is no server to expose; the script speaks to the REST API and exits.
 
-## Verify it
-
-No network, no account.
-
-```bash
-python verify.py          # from the recipe folder, not python/
-```
-
-The verifier swaps the SDK's HTTP layer for a recorder, calls the three helpers,
-and asserts the following.
-
-- each helper adds exactly one `POST` to the documented calling path
-- the spec marks `command`, `id` and `params` required for this command, and the observed role is in its enum
-- each body equals `{"command": "calling.ai_message", "id": <call id>, "params": ...}` with the exact params
-- every param is a documented property of the spec's variant, and so is every key nested under `reset`
-
 ## Limitations
 
-The verifier proves the request, not the model's reaction. What the next turn
-does with a system message is the model's behaviour on a live call.
+The tests behind this recipe cover the request, not the model's reaction. What
+the next turn does with a system message is the model's behaviour on a live
+call.
 
 The spec describes a `user` role message as one the AI treats "as if the caller
 said it". Keep it out of flows where the caller's words matter as a record.
 
 ## What to change first
 
-Change `role="system"` to `role="operator"` in `nudge` and run the verifier.
-The role assertion fails, which is the point: the three roles are the whole
-vocabulary.
+Rewrite the message in `nudge` for your own situation. `role` takes `system`,
+`user` or `assistant`, and `system` is the one for an instruction the caller
+does not hear.

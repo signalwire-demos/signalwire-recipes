@@ -53,22 +53,6 @@ python app.py
 
 Point a phone number's SWML webhook at `https://<user>:<password>@<your-host>/support/`, using the credentials you set. Without them the request is refused.
 
-## Verify it
-
-No network, no account:
-
-```bash
-python verify.py          # from the recipe folder, not python/
-```
-
-It renders the SWML and asserts:
-
-- the post-prompt names all three keys, and a `post_prompt_url` is set
-- a well-formed summary is filed against its `call_id`
-- ten malformed summaries are quarantined, each with the reason it failed
-- nothing malformed reaches the filed records
-- both delivery shapes, `parsed` and a raw JSON string, resolve to the same dict
-
 ## Limitations
 
 The post-prompt is a second model call, so it costs a turn and can fail. Treat a

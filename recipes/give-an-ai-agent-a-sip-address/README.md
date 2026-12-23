@@ -10,7 +10,7 @@ A hosted resource is reachable two ways: by a phone number pointed at it, or by
 a SIP address. This recipe makes the second one. The response carries the
 `uri`, and that string is the whole integration on the PBX side.
 
-The vendored REST spec, `tools/openapi/rest.json`, is the authority.
+SignalWire's REST spec is the authority.
 
 - `POST /api/fabric/sip_addresses` requires `name` and
   `calling_handler_resource_id`. The name is "lowercase letters, numbers, and
@@ -77,34 +77,15 @@ The resource id comes from
 [Create a hosted voice AI agent with one REST call](../create-a-hosted-voice-ai-agent-with-one-rest-call/).
 The script prints the URI; put it in the PBX as a trunk or an extension.
 
-## Verify it
-
-No network, no account.
-
-```bash
-python verify.py          # from the recipe folder, not python/
-```
-
-The verifier swaps the SDK's HTTP layer for a recorder, creates two addresses,
-and asserts the following.
-
-- four names the spec would reject, with a space, an underscore, capitals, or nothing, raise before any request is made
-- the spec requires exactly `name` and `calling_handler_resource_id`, and every key sent is documented
-- the first body carries the two required fields and `encryption: required`; the second adds `user: reception`
-- the spec's name rule, the `*` default and its meaning, the encryption enum, the codec defaults and the IP-auth default are what the README says they are
-- the response schema documents `uri` as the full SIP URI, and the recipe returns it as the dial string
-- the TypeScript surface sends the same two bodies and refuses the same four names
-
 ## Limitations
 
-The verifier proves the request, not the call. Whether a given PBX accepts the
-URI, negotiates SRTP and reaches the agent is live behaviour.
+The tests behind this recipe cover the request, not the call. Whether a given
+PBX accepts the URI, negotiates SRTP and reaches the agent is live behaviour.
 
 `password` is write-only and never returned. A registration password belongs in
 your secrets, not in this recipe's arguments.
 
 ## What to change first
 
-Change `encryption="required"` to `"always"` and run the verifier. The exact
-body comparison fails on a value outside the enum, which is the point. Three
-values are the whole vocabulary.
+Choose how strict the address is about media encryption. `encryption` takes
+`required`, `optional` or `forbidden`, and this recipe asks for `required`.

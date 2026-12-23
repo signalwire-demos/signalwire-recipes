@@ -6,8 +6,7 @@ A room per meeting is a create with a member cap and a join window. A meeting
 that is over is a delete. The SDK wraps the calls as
 client.fabric.conference_rooms.
 
-Written against signalwire-sdk 3.0.1 (RestClient.fabric) and the vendored REST
-spec, tools/openapi/rest.json.
+Written against signalwire-sdk 3.0.1 (RestClient.fabric) and the REST spec.
 
     python app.py create standup-0900 --members 12 --opens 2026-11-03T08:50:00Z
     python app.py list

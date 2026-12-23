@@ -53,16 +53,6 @@ PUBLIC_URL=https://<your-host> AGENT_NUMBER=+1555... python app.py
 
 Point a phone number's SWML webhook at `https://<your-host>/transcribe`.
 
-## Verify it
-
-```bash
-python verify.py          # from the recipe folder, not python/
-```
-
-Both surfaces validate against the SWML schema. The verifier asserts `live_transcribe`
-precedes `connect` with `live_events`, `ai_summary` and both directions on, and that
-the webhook keeps finals and the summary while dropping partials.
-
 ## What to change first
 
 Push the finals to a browser over WebSocket for live captions. Alternatively, feed

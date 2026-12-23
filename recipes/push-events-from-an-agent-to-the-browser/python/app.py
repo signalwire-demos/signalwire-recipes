@@ -10,7 +10,7 @@ than the model's paraphrase of them.
 `FunctionResult.swml_user_event(event)` wraps the verb in a one-verb SWML
 document and adds it as a `SWML` action. Your backend can push the same shape
 with the REST command `calling.user_event`, whose spec variant requires
-`params.event` (tools/openapi/rest.json, Calling.CallRequest).
+`params.event`.
 
 Written against signalwire-sdk 3.0.1.
 """

@@ -65,40 +65,17 @@ with no query string; the gate appends each request's own. Point a number's
 SWML webhook at that URL and call it. Then send the same URL a `curl` with no header and read the
 403.
 
-## Verify it
-
-No network, no account.
-
-```bash
-cd ..                     # back to the recipe folder
-python verify.py
-```
-
-The verifier drives the Flask app with its test client and a signing key of its
-own. It asserts the following.
-
-- a body signed with SHA-1 over `url + body` is served, and the reply is a SWML document that validates with `answer`, `play`, `hangup`
-- a body signed with SHA-256 alone is served
-- when both headers arrive the SHA-256 one decides: a valid SHA-1 beside a wrong or empty SHA-256 is refused
-- no header, a body altered by one byte, and a signature from another key are each refused with 403
-- the gate refuses a signature over `url + "\n" + body`, a wrong SHA-256, an empty header, and a header that is not hex, each with 403
-- the same valid signed request, sent twice, is served twice: the gate does not stop a replay
-- a request with a query string is served only when the signature covers the query string
-- an unknown path is 403, not 404, because the gate runs before routing, and a signature valid for the webhook URL replayed at another path is 403 too
-- a `WEBHOOK_URL` configured with a query string is refused at startup, in a fresh interpreter
-- `verify()` on its own agrees with the app, so you can call it outside Flask
-
 ## Limitations
 
-The verifier signs with its own key, so it proves the arithmetic and the gate,
-not that a given production request came from SignalWire. That proof is the
-signature on your real traffic against your real key.
+The tests behind this recipe sign with their own key, so they cover the
+arithmetic and the gate. They do not show that a given production request came
+from SignalWire. That proof is the signature on your real traffic against your
+real key.
 
-The check is an HMAC over the URL and body, so it says the sender held the
-key and the body is unchanged. It says nothing about when the request was
-made: the verifier sends one valid request twice and the gate serves both. Add
-your own check against replay, such as refusing a `call_id` you have already
-served.
+The check is an HMAC over the URL and body, so it says the sender held the key
+and the body is unchanged. It says nothing about when the request was made:
+one valid request sent twice is served twice. Add your own check against
+replay, such as refusing a `call_id` you have already served.
 
 The guide says the URL "excludes basic auth credentials on call requests" and
 includes them on messaging requests "as configured". Set `WEBHOOK_URL` to match
@@ -106,6 +83,6 @@ the kind of webhook you serve.
 
 ## What to change first
 
-Change the separator: sign over `url + "\n" + raw_body` in `expected()` and run
-the verifier. Every served request becomes a 403 and the "a separator" case is
-served instead. The formula is the platform's, not yours.
+Put the check in front of your own webhook. Leave the formula in `expected()`
+alone. There is no separator between the URL and the body, and adding one
+turns every genuine request into a 403.

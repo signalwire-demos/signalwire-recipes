@@ -66,26 +66,6 @@ tunnel such as ngrok and use that hostname. Point a number's SWML webhook at
 `https://<user>:<password>@<your-host>/qualifier/`. The end-of-call POST goes
 to the same host, so the same tunnel receives it.
 
-## Verify it
-
-No network, no account. The verifier drives the agent's own HTTP app with
-FastAPI's test client.
-
-```bash
-python verify.py          # from the recipe folder, not python/
-```
-
-It renders and validates the SWML, runs the handlers, POSTs to the agent's own
-`/post_prompt` route, and asserts the following.
-
-- each handler emits exactly `set_global_data` with its one field
-- a value of the wrong type or sign gets `INVALID` and no action, including a boolean where an integer is due
-- the document carries a `post_prompt` and a `post_prompt_url` on this agent's route, with credentials and a `__token` in the URL
-- the basic-auth gate refuses a POST without credentials, and no record is written
-- a POST whose summary and `call_log` contradict all three fields yields qualification fields equal to `global_data`
-- in that record the model's words appear only in `model_note`
-- a POST whose `global_data` lacks `can_sign` yields `can_sign: null`, `qualified: false`, `complete: false`
-
 ## Limitations
 
 `post_prompt_url` is a URL the SDK builds from its own host, carrying the
@@ -97,6 +77,6 @@ CRM must never hold model prose.
 
 ## What to change first
 
-In `on_summary`, replace `data.get("budget")` with a value read from the summary
-and run the verifier. The contradiction test fails: the record now says two
-million, which is the failure this recipe exists to prevent.
+Choose the fields your record needs, and read each one from the data your
+handlers wrote. Read `budget` from the model's summary instead, and the record
+can contradict what the caller told you.

@@ -15,10 +15,9 @@ agent". `SWMLService.extract_sip_username(body)` reads the username out of
 router.
 
 In 3.0.1 you must register the callback before `server.register(agent)`,
-because that call copies the agent's routes into the app once. The server's own
-`setup_sip_routing()` registers its callback after that copy and mounts no
-`/sip` endpoint, which the verifier's design works around and Limitations
-records.
+because that call copies the agent's routes into the app once. The server's
+own `setup_sip_routing()` registers its callback after that copy and mounts no
+`/sip` endpoint, as Limitations records.
 
 ## How it works
 
@@ -47,14 +46,13 @@ HTTP/1.1 307 Temporary Redirect
 Location: /support/
 ```
 
-RFC 9110 defines 307 so that a client following it must not change the
-request method. The section is https://www.rfc-editor.org/rfc/rfc9110#section-15.4.8.
-The verifier does that step by hand: it re-POSTs the same body to `Location`
-verbatim, and the support agent serves its SWML. The routes in `USERNAMES` end
-in a slash on purpose. An AgentBase serves its root only at `/route/`, so a
-`Location` of `/support` lands on a 404. A username the map does not know
-returns `None` from the callback, and the agent that received the request
-serves its own document.
+RFC 9110 defines 307 so that a client following it must not change the request
+method. The section is https://www.rfc-editor.org/rfc/rfc9110#section-15.4.8.
+So the same body goes to `Location` as a POST, and the support agent serves
+its SWML. The routes in `USERNAMES` end in a slash on purpose. An AgentBase
+serves its root only at `/route/`, so a `Location` of `/support` lands on a
+404. A username the map does not know returns `None` from the callback, and
+the agent that received the request serves its own document.
 
 ## Run it
 
@@ -67,30 +65,12 @@ python app.py
 
 The webhook needs a public HTTPS URL. For a local run, expose port 3000 with a
 tunnel such as ngrok and use that hostname. You also need a SIP domain
-application. Create one in the Dashboard under SIP, or with
-`POST /api/relay/rest/domain_applications` from the vendored REST spec. Register
-your PBX or softphone against the domain it gives you. Point its call handler
-at a SWML script at `https://<user>:<password>@<your-host>/sales/sip/`. Either
-agent's `/sip` path routes for both. Dial `sip:workshop@<your-domain>`
-and `sip:sales@<your-domain>`.
-
-## Verify it
-
-No network, no account.
-
-```bash
-python verify.py          # from the recipe folder, not python/
-```
-
-The verifier builds the server, drives its FastAPI app with the test client, and
-asserts the following.
-
-- `extract_sip_username` returns the username of a `sip:` URI, the value after `tel:`, a bare value as itself, and `None` for a body with no call
-- the app's `USERNAMES` equals the verifier's own map
-- each of the four usernames, POSTed to either agent's `/sip` path, answers 307 with the mapped agent's route, slash included, in `Location`; one of them arrives as `Workshop`
-- re-POSTing the same body to that `Location`, unchanged, answers 200 with the destination agent's SWML, which validates and names that desk
-- an unknown username and a `tel:` destination, POSTed to each agent's `/sip` path, answer 200 with that receiving agent's own SWML
-- the server refuses a POST without basic auth
+application. Create one in the Dashboard under SIP, or with `POST
+/api/relay/rest/domain_applications` from the REST spec. Register your PBX or
+softphone against the domain it gives you. Point its call handler at a SWML
+script at `https://<user>:<password>@<your-host>/sales/sip/`. Either agent's
+`/sip` path routes for both. Dial `sip:workshop@<your-domain>` and
+`sip:sales@<your-domain>`.
 
 ## Limitations
 
@@ -103,8 +83,6 @@ two domains sharing a username share an agent.
 
 ## What to change first
 
-Add `"billing": "/sales/"` to `USERNAMES` and run the verifier. It fails at
-once, because it asserts its own `ROUTES` equals the app's map. Add the same
-entry to `ROUTES` and it passes again. The two maps grow together, and the
-dictionary is the router. To see the 3.0.1 ordering rule instead, register the callback after
-`server.register()`. Every `/sip` POST becomes a 404.
+Add your own desks to `USERNAMES`, each with the route of the agent that takes
+it, trailing slash included. Register the callback before `server.register()`,
+or every `/sip` POST becomes a 404.

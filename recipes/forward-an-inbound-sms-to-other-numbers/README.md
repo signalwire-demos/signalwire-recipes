@@ -80,34 +80,11 @@ npm start
 Point the number's message handler at `https://user:pass@your-host/inbound`
 and text it.
 
-## Verify it
-
-No network, no account.
-
-```bash
-python verify.py          # from the recipe folder, not python/
-```
-
-The verifier drives the route with payloads shaped like the spec's inbound
-message webhook. The configured list carries a repeat and the receiving line,
-so the ordinary rows exercise both guards. It asserts the following.
-
-- every document is checked against the documented Messaging method set, not the bundled schema, which is the Calling one and would accept the wrong method
-- a customer's text renders one `reply` per recipient with `to`, `from` the receiving line, and the prefixed body
-- the sender, the receiving line and the repeated entry are each left out, so two people on shift get one copy each
-- a text from one recipient renders one `reply`, to the other
-- a 1600 character body is truncated so the whole message is exactly 1600 with the prefix
-- a media-only text forwards the prefix and nothing more
-- "STOP." with stray spaces renders an empty document
-- the payload carries every field the spec requires, and the spec requires `from`, `to` and `body`
-- a payload missing `from` or `to` is a 400, and a post without credentials is a 401
-- the TypeScript surface renders the same five documents and the same two refusals
-
 ## Limitations
 
-The verifier proves the document, not delivery. A forwarded text from a 10DLC
-number is A2P traffic and needs a registered campaign, and the receiving line
-must be messaging-enabled to be a `from`.
+The tests behind this recipe cover the document, not delivery. A forwarded
+text from a 10DLC number is A2P traffic and needs a registered campaign, and
+the receiving line must be messaging-enabled to be a `from`.
 
 Two forwarders pointed at each other stop, because each one drops the sender.
 A ring of three does not: every hop's sender is the previous line, never the
@@ -122,7 +99,5 @@ lookup in `targets`, which is the one function that decides who gets a copy.
 
 ## What to change first
 
-Delete `"to": recipient` from the `reply` and run the verifier. The document
-is still a valid Messaging document and the assertion fails. That is the
-point: without `to`, `reply` answers the sender, and the forwarder becomes an
-echo.
+Set your own recipients. Keep `"to": recipient` on the `reply`. Without it,
+`reply` answers the sender and the forwarder becomes an echo.

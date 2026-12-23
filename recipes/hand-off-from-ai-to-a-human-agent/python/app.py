@@ -5,7 +5,7 @@ under the call's id, then returns a SWML action whose one verb is
 `enter_queue`. The bundled schema requires `queue_name` and
 `transfer_after_bridge` on it. It describes the verb as placing the call in a
 named queue "where it will wait to be connected to an available agent or
-resource". The human's side asks the vendored REST spec's
+resource". The human's side asks the REST spec's
 `GET /api/relay/rest/queues/{queue_id}/members/next` for the next member.
 Its documented fields include `call_id`, and the notes are looked up by it.
 The human takes the call with a `connect` whose `to` is `queue:<name>`, a form

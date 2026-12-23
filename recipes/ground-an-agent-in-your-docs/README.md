@@ -48,21 +48,6 @@ Alternatives with the same shape: the SDK's `datasphere` skill (webhook) or
    ```
 3. Point a phone number's SWML webhook at `https://<user>:<password>@<your-host>/docs/`, using the credentials from your `.env`.
 
-## Verify it
-
-```bash
-python verify.py          # from the recipe folder, not python/
-```
-
-It replaces the REST client's HTTP layer with a recorder and runs the tool. The
-verifier then asserts:
-
-- one POST to `/api/datasphere/documents/search`
-- a body that is a documented search request carrying exactly the corpus tags,
-  checked against `tools/openapi/rest.json`
-- the response text is the returned passages
-- an empty result says so
-
 ## What to change first
 
 Give two agents two tags over one Datasphere project, a sales corpus and a

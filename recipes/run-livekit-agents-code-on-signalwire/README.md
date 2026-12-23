@@ -73,32 +73,13 @@ at the root route, so point a number's SWML webhook at
 `https://<user>:<password>@<your-host>/` and ask what time the shop opens on
 Thursday.
 
-## Verify it
-
-No network, no account.
-
-```bash
-cd ..                     # back to the recipe folder
-python verify.py
-```
-
-The verifier runs the entrypoint offline with a `JobContext` and asserts the
-following.
-
-- a fresh `JobContext` has no agent, and after the entrypoint it holds an `AgentBase`
-- the rendered document validates, its verbs are `answer`, `ai`, and the prompt is exactly the instructions as `text`
-- `ai.params` is exactly `end_of_speech_timeout` 500 and `attention_timeout` 15000, and the schema's bounds are what the prose says
-- a default `AgentSession` renders `attention_timeout` 3000 and its document fails validation
-- a `session.say()` before the build leaves no trace in the prompt when instructions are set
-- `SWAIG.functions` is exactly one function, `opening_hours`, with the docstring as its description and a required `day` string parameter
-- executing it through the agent for Thursday, Sunday and an unknown day returns the same three strings the Python function returns
-
 ## Limitations
 
-You prove the rendered agent and the tool. What LiveKit-specific code beyond
-this shape does is a per-feature question. `AgentSession.interrupt()`,
-`JobContext.connect()` and the pipeline arguments are no-ops with a logged
-notice, and `mcp_servers` logs that it is not supported.
+The tests behind this recipe cover the rendered agent and the tool. What
+LiveKit-specific code beyond this shape does is a per-feature question.
+`AgentSession.interrupt()`, `JobContext.connect()` and the pipeline arguments
+are no-ops with a logged notice, and `mcp_servers` logs that it is not
+supported.
 
 The parameter descriptions are the parameter names, because LiveWire builds
 them from type hints and has no other text to use. A caller-facing description
@@ -110,6 +91,6 @@ section, and text wins. Put the greeting in the instructions.
 
 ## What to change first
 
-Delete the `ctx._agent = session._build_sw_agent()` line and run the verifier.
-The first assertion after the entrypoint fails, because nothing built the agent.
-That line is the seam between the two SDKs.
+Bring your own LiveKit agent and tools. Keep the `ctx._agent =
+session._build_sw_agent()` line. It is the seam between the two SDKs, and
+without it nothing builds the agent.

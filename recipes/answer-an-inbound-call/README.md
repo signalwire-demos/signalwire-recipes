@@ -54,23 +54,6 @@ python app.py
 
 Point a phone number's SWML webhook at `https://<your-host>/greeting`.
 
-## Verify it
-
-No network, no account:
-
-```bash
-python verify.py          # from the recipe folder, not python/
-```
-
-Both surfaces validate against the SDK's bundled SWML schema. The verifier
-asserts:
-
-- the verbs are exactly `answer`, `play`, `hangup`, in that order
-- `answer` precedes `play`, so the call is answered explicitly
-- `max_duration` is set to a positive integer
-- the played URL is a `say:` string with something after the colon
-- a POST to the route, which is how SignalWire fetches it, returns the document
-
 ## Limitations
 
 The bundled schema requires `play` to be an object with a `url`. The shorter

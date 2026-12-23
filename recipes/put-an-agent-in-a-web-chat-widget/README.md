@@ -31,9 +31,8 @@ The wire is modelled on `signalwire.ai_chat.ChatGateway`, which the SDK ships
 in releases newer than the pinned 3.0.1, with the same methods, header and
 coarse `{"error": reason}` refusals. Its reference is the source for the
 design. A publishable key is public by definition. The origin allowlist is
-leak containment rather than access control. The caps are what bound the
-cost. Upstream, every method is one JSON-RPC 2.0 POST to `/api/ai/chat`, held
-to the vendored REST spec.
+leak containment rather than access control. The caps are what bound the cost.
+Upstream, every method is one JSON-RPC 2.0 POST to `/api/ai/chat`.
 
 ## How it works
 
@@ -93,32 +92,6 @@ npm start
 Set `ALLOWED_ORIGINS` to the site that will embed the page before deploying;
 localhost is always allowed so development works unconfigured.
 
-## Verify it
-
-No network, no account.
-
-```bash
-python verify.py          # from the recipe folder, not python/
-```
-
-The verifier drives the Flask app with its test client, swaps the SDK's HTTP
-layer for a recorder, and asserts the following.
-
-- the page carries the key and neither the token, the secret nor the agent URL
-- a request without the key is a 401, one from a foreign origin a 403, a local origin is allowed, and none of the refusals reach the platform
-- `start` sends `create_conversation` with the handle's id, the configured `config_url` and the timeout, every param documented and every required one present, and answers with the greeting and an `X-Chat-Handle` header
-- a handle with one flipped character, or another id under a valid signature, is a 403 with no request
-- a turn forwards the message under the handle's id and drops a `role` and a `config_url` the page tried to send; an empty message is a 400
-- the third turn on a two-turn cap and the third `start` on a two-conversation cap are 429s with no request
-- `log` returns user and assistant entries only, `end` sends `end_conversation`, and an unknown method is a 400
-- the token appears in no response body or header
-- a JSON-RPC error from the service is a JSON 502 the page can show, not an HTML 500
-- a body past 16 KiB is a 413 with no request, and in Node the key is checked before a byte of it is buffered
-- a turn counter left by a visitor who never sent `end` is forgotten after the conversation timeout, and a live one is kept
-- a cap that does not parse stops the Node process instead of disabling itself
-- the page's form is disabled until `start` answers and while a turn is out
-- the TypeScript surface, on a real port, serves the same page, refuses the same requests, caps the same counts and sends the same six envelopes
-
 ## Limitations
 
 The counters live in the serving process. Behind several replicas each keeps
@@ -133,10 +106,10 @@ Keeping it in `sessionStorage` is a page change, not a gateway change. The
 `end` sent on `pagehide` is best effort; the turn counter expires on its own
 if it never arrives.
 
-The verifier proves the gateway and the envelopes, not the model's replies.
+The tests behind this recipe cover the gateway and the envelopes, not the
+model's replies.
 
 ## What to change first
 
-Remove `charge_turn(cid)` from the `chat` branch and run the verifier. The
-third turn now reaches the platform and the cap assertion fails. That is the
-point: without it a leaked key spends without limit.
+Set the caps to what you are willing to spend. Keep `charge_turn(cid)` in the
+`chat` branch: without it a leaked key spends without limit.

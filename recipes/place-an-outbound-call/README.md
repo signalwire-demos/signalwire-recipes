@@ -55,25 +55,6 @@ cp ../.env.example .env          # add your credentials and From number
 python app.py +15552223333
 ```
 
-## Verify it
-
-No network, no account:
-
-```bash
-python verify.py          # from the recipe folder, not python/
-```
-
-With the HTTP layer replaced by a recorder, `place()` must make exactly one
-request. The verifier asserts:
-
-- one POST to `/api/calling/calls` with `command: dial`
-- every parameter is a documented property of the SWML dial variant, and its
-  required fields are present, read from `tools/openapi/rest.json`
-- the document travels as `swml`, with no `url` alongside it
-- that document is itself valid SWML, so the call has something real to run
-- `status_events` uses only the four documented event names
-- `timeout` is inside the documented range
-
 ## Limitations
 
 An inline document is fixed at dial time. Anything that depends on who picked up

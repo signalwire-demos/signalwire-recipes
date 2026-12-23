@@ -89,33 +89,11 @@ Buying a number is a billable action, so run `offer` first and buy a number you
 mean to keep. There is no server to expose. The handler URL you pass to `buy`
 is where inbound calls on that number will fetch their document.
 
-## Verify it
-
-No network, no account.
-
-```bash
-python verify.py          # from the recipe folder, not python/
-```
-
-The verifier gives each client its own recorder and asserts the following.
-
-- the recipe's permission list is the one the verifier expects, every value is in the spec's enum, `numbers` is in it and `management` is not
-- onboarding sends `POST /api/projects` and `POST /api/project/tokens`, with the exact bodies, on the platform client
-- the stored record carries the project id, the token and the token id, and survives as a file
-- the spec documents `PATCH` and `DELETE` for a token id, and no `GET` that would list tokens
-- a record with an empty token, or an empty project id, raises and builds no client
-- the four clients built afterwards all carry the tenant's basic-auth pair and the space host
-- the platform client, with every namespace recorded, sends no number request at all
-- the tenant client sends the search, the purchase, the update, the list and the release, in that order, with documented paths, query params and bodies
-- the `call_handler` sent is in the spec's `PhoneNumberCallHandlerRequest` enum
-- `buy` returns the purchase response rather than the handler update that follows it
-- the TypeScript surface sends the same requests, and each one carries the basic-auth pair it would go out with: the platform's for onboarding, the tenant's for all five number requests
-
 ## Limitations
 
-The verifier proves who sends what, not what the platform allows. The spec
-documents `401` on each of these operations for a request it will not
-authenticate.
+The tests behind this recipe cover who sends what, not what the platform
+allows. The spec documents `401` on each of these operations for a request it
+will not authenticate.
 
 `numbers` reads one page. The list endpoint pages with `page_size` and
 `page_token`. A tenant holding more numbers than one page needs the loop this
@@ -127,6 +105,6 @@ to buy again. The create response for the subproject also carries a one time
 
 ## What to change first
 
-Delete the `token` check in `as_tenant` and run the verifier. It stops at
-"acted for a tenant with no credentials". That is the point: with the check
-gone, `RestClient` falls back to the environment and sends the request as you.
+Replace the tenant store with your own database. Keep the `token` check in
+`as_tenant`. Without it, `RestClient` falls back to the environment and sends
+the request as you.

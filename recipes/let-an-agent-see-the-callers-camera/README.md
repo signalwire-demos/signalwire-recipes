@@ -54,29 +54,11 @@ tunnel such as ngrok and use that hostname. Point a video-capable client or
 Fabric address at `https://<user>:<password>@<your-host>/eyes/`, hold a part
 up to the camera and ask about it.
 
-## Verify it
-
-No network, no account.
-
-```bash
-cd ..                     # back to the recipe folder
-python verify.py
-```
-
-The verifier renders the agent's document, validates it, and asserts the
-following.
-
-- `ai.params` carries `enable_vision: true` and the `vision_model` the environment set, `gpt-4.1-nano`, which is not the app's default
-- `SWAIG.internal_fillers` is exactly `get_visual_input` with the two phrases, and no function named `get_visual_input` is registered
-- the prompt tells the agent to look before it answers and to describe what it sees
-- the schema's `enable_vision` description names `get_visual_input` and its default is false
-- the schema's `vision_model` is exactly three named values plus any string
-- the schema lists `get_visual_input` among the internal fillers and not among the native functions
-
 ## Limitations
 
-You prove the document and the schema. When the agent looks, what the model
-sees, and how it describes it are the platform's side of a live video call.
+The tests behind this recipe cover the document and the schema. When the agent
+looks, what the model sees, and how it describes it are the platform's side of
+a live video call.
 
 The schema names three models and admits any string; which one to use is a
 quality and cost decision this recipe does not make for you.
@@ -85,5 +67,4 @@ quality and cost decision this recipe does not make for you.
 
 Change `VISION_MODEL` in `.env` to `gpt-4.1-mini` and run the agent. The
 document renders with that model in `ai.params`, because the environment is
-where the name comes from. The verifier sets `gpt-4.1-nano` for the same
-reason, and fails if the app ignores the variable.
+where the name comes from.

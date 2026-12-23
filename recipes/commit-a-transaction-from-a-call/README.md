@@ -71,30 +71,6 @@ tunnel such as ngrok and use that hostname. Point a number's SWML webhook at
 `https://<user>:<password>@<your-host>/orders/`, order a helmet, and answer the
 readback with "yesterday".
 
-## Verify it
-
-No network, no account.
-
-```bash
-python verify.py          # from the recipe folder, not python/
-```
-
-The verifier threads `global_data` between tool calls the way the platform
-does and asserts the order book after each step.
-
-- the three tools render, and `set_order` carries the catalogue as an `enum`
-- `commit_order` and `confirm_order` before any order each return `INCOMPLETE` with no action
-- an empty item list, or one with nothing from the catalogue, returns `INVALID` with no action and leaves the session and the book untouched
-- `set_order` drops an item outside the catalogue and emits the order with `confirmed: false`
-- `commit_order` before confirmation returns `NOT_CONFIRMED`; the book is empty
-- "yesterday", "no", "I can't say yes", "", "yes or no" and "sure thing" each return `NOT_A_YES` with no action
-- "Yes, that's right." returns the exact readback response and `confirmed: true`
-- changing the order after confirming resets `confirmed` to false, and the commit is refused again
-- "Yes, thank you!" confirms, because politeness and punctuation are dropped before the lookup
-- committing after a yes writes one order and returns its id
-- a second commit on the same call returns `ALREADY_PLACED` with that id, and the book still holds one
-- a second call id gets its own order
-
 ## Limitations
 
 The handler judges the words it is given. The model relays them; nothing here
@@ -110,6 +86,6 @@ two commits would forget the first.
 
 ## What to change first
 
-Delete the `NOT_CONFIRMED` check in `commit_order` and run the verifier. The
-commit-before-confirmation assertion fails and the book has an order nobody
-confirmed, which is the failure this recipe exists to prevent.
+Point `commit_order` at your own order system and keep its `NOT_CONFIRMED`
+check. Without it the book can hold an order nobody confirmed, which is the
+failure this recipe exists to prevent.

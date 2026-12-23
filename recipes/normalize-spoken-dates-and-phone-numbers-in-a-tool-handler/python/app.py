@@ -39,7 +39,7 @@ FILLER = {"on", "the", "of", "this", "at"}
 
 
 def today():
-    """The clock. TODAY pins it so the verifier's dates are stable."""
+    """The clock. TODAY pins it so a test's dates are stable."""
     pinned = os.getenv("TODAY")
     return date.fromisoformat(pinned) if pinned else date.today()
 

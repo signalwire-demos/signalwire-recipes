@@ -6,14 +6,15 @@
 
 ## What this demonstrates
 
-The bundled schema describes `tap`'s `uri` as the "destination of the tap media
-stream: rtp://IP:port, ws://example.com, or wss://example.com". `direction` is
-`speak` "for what party says", `listen` "for what party hears", or `both`.
-`codec` is PCMU or PCMA. `control_id` is the "identifier for this tap to use
-with `stop_tap`". The bundled schema requires only `uri`. The vendored REST spec has the same
-operation as the call command `calling.tap`. It takes a `tap` configuration of
-type `audio` and a `device` of type `ws` or `rtp`, and `calling.tap.stop` ends
-it. The SDK wraps those as `client.calling.tap` and `client.calling.tap_stop`.
+The bundled schema describes `tap`'s `uri` as the "destination of the tap
+media stream: rtp://IP:port, ws://example.com, or wss://example.com".
+`direction` is `speak` "for what party says", `listen` "for what party hears",
+or `both`. `codec` is PCMU or PCMA. `control_id` is the "identifier for this
+tap to use with `stop_tap`". The bundled schema requires only `uri`. The REST
+spec has the same operation as the call command `calling.tap`. It takes a
+`tap` configuration of type `audio` and a `device` of type `ws` or `rtp`, and
+`calling.tap.stop` ends it. The SDK wraps those as `client.calling.tap` and
+`client.calling.tap_stop`.
 
 ## How it works
 
@@ -75,33 +76,13 @@ tunnel such as ngrok and use that hostname. Point a number's SWML webhook at
 already up, run `python -c "from app import start_tap; print(start_tap('<call_id>'))"`
 from the `python/` folder.
 
-## Verify it
-
-No network, no account.
-
-```bash
-cd ..                     # back to the recipe folder
-python verify.py
-```
-
-When you run it, you validate both surfaces, swap the SDK's HTTP layer for a
-recorder, and assert the following.
-
-- both surfaces contain `answer`, `tap`, `connect`, `stop_tap`, `hangup` in order and render the same document
-- the `tap` object is exactly the wss URI, `both`, `PCMU` and the control id, and `stop_tap` repeats that id
-- the bundled schema requires `uri` on `tap` and nothing else
-- `start_tap` and `stop_tap` each make one `POST` to the documented calling path, and each body equals one expected object
-- the vendored REST spec documents every `calling.tap` param and its nested `tap` and `ws` device, including their required fields and the `type` and `direction` enums
-- the `calling.tap.stop` params are exactly the control id, and the vendored REST spec documents them and requires nothing more
-
 ## Limitations
 
-You prove the documents and the requests. What arrives on your socket, and in
-what framing, is the platform's side of a live call and belongs to the tap
-documentation.
+The tests behind this recipe cover the documents and the requests. What
+arrives on your socket, and in what framing, is the platform's side of a live
+call and belongs to the tap documentation.
 
 ## What to change first
 
-Change `direction` to `speak` in both surfaces and run the verifier. The `tap`
-equality fails, which is the point: `speak`, `listen` and `both` are the three
-choices, and the document names one.
+Point `uri` at your own server and choose which side you hear. `speak`,
+`listen` and `both` are the three values `direction` takes.

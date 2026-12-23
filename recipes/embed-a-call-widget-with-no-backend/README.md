@@ -57,29 +57,11 @@ names that path. Put the token and the destination address in `.env`, open
 `http://localhost:8080/`, and press the button. Nothing needs a public URL; the
 page is static, and the call goes to SignalWire.
 
-## Verify it
-
-No network, no account.
-
-```bash
-cd ..                     # back to the recipe folder
-python verify.py
-```
-
-You drive the Flask app with its test client and parse the page. These are
-checks on the page you serve. That the call routes through
-embeds.signalwire.com is the widget guide's word, not something a local test
-can show. You assert the following.
-
-- the page is served as HTML, loads exactly the widget script the guide names, and holds exactly one `sw-click-to-call` element
-- that element's `token`, `destination` and `label` are exactly the configured values
-- the page carries no project id and no API token, and the app has exactly one route
-- a label containing a quote is escaped, so it stays inside the attribute and adds no attribute of its own
-
 ## Limitations
 
-You prove the page. Whether the button rings the destination, and what the
-visitor hears, are the widget's and the platform's side of a live call.
+The tests behind this recipe cover the page. Whether the button rings the
+destination, and what the visitor hears, are the widget's and the platform's
+side of a live call.
 
 A Click to Call token is public by design: it sits in the page source. Scope
 what it can dial in the Dashboard resource, not in the page.
@@ -88,5 +70,4 @@ what it can dial in the Dashboard resource, not in the page.
 
 Point `DESTINATION` in `.env` at the address of your own agent, from
 `let-a-browser-dial-your-agent-with-no-dashboard-setup`, and run the app. The
-button dials your agent. The verifier sets its own fixtures before it imports
-the app, so it neither reads `.env` nor fails on it; the app is the live check.
+button dials your agent.

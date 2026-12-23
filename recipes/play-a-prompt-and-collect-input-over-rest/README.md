@@ -8,8 +8,8 @@
 
 Prompting a caller and reading their answer is usually written into the call's
 document. The same two operations exist as REST commands. A process that holds
-the call id can run them on a call it did not set up. The vendored REST spec,
-`tools/openapi/rest.json`, is the authority for the shapes.
+the call id can run them on a call it did not set up. SignalWire's REST spec
+is the authority for the shapes.
 
 - `calling.play` requires `control_id` and `play`, an ordered list of items.
   Each item has a `type`, one of `audio`, `tts`, `silence` or `ringtone`, and
@@ -25,9 +25,6 @@ the call id can run them on a call it did not set up. The vendored REST spec,
   start counting. Both collects send `true`. Send `false` instead when the
   prompt is still playing, and start the clock yourself with
   `calling.collect.start_input_timers` for the same `control_id`.
-
-The verifier proves the six requests and the refusal. The spec is the
-authority for what the platform does with them.
 
 ## How it works
 
@@ -97,33 +94,11 @@ response. The commands need no server of yours. The `status_url` does: it is
 where the collected digits or text arrive, so point it at a public route that
 logs the body.
 
-## Verify it
-
-No network, no account.
-
-```bash
-python verify.py          # from the recipe folder, not python/
-```
-
-The verifier swaps the SDK's HTTP layer for a recorder, calls every helper, and
-asserts the following.
-
-- a collect with a missing or empty status URL raises before any request is made
-- each helper adds exactly one `POST` to the documented calling path
-- a play is sent with and without `status_url`, and the key is absent when it is not given
-- `calling.play` requires `control_id` and `play`, the item type enum is exactly the four types, and each item type is pinned to its own required param: `text` for `tts`, `url` for `audio`, `duration` for `silence`
-- the spec's `calling.play` description names the four playback states, and its `calling.collect` description says results are delivered to the `status_url` webhook
-- `calling.collect` requires only `control_id`, `digits` requires `max`, and every sent `digits` and `speech` key is documented
-- the spec defaults `start_input_timers` to `false`, and both collects send `true`
-- the two stop commands require only `control_id`, and `calling.play.volume` requires the control id and a volume, with the range in the spec's own text
-- a volume outside -40 to 40 raises before any request is made, as does one that is not a number, in both the value a caller passes and the string the command line hands over
-- each body equals the expected `{"command", "id", "params"}` shape, and every param is a documented property
-- the TypeScript surface sends those same seven bodies, and refuses a collect with no status URL before any request
-
 ## Limitations
 
-The verifier proves the requests, not the audio or the recognition. What the
-caller hears, and what `text` the speech engine returns, are live behaviour.
+The tests behind this recipe cover the requests, not the audio or the
+recognition. What the caller hears, and what `text` the speech engine returns,
+are live behaviour.
 
 The recipe gives the play and the collect fixed control ids. Two prompts
 playing at once on one call need two ids; the spec says the id must be unique
@@ -131,6 +106,5 @@ per active play on the call.
 
 ## What to change first
 
-Change `"tts"` in `say` to `"speech"` and run the verifier. The item type is
-outside the spec's enum and the exact body comparison fails, which is the
-point: the four item types are the whole vocabulary.
+Replace the prompt with your own words, or play a file instead. The spec's
+item types are `tts`, `audio`, `silence` and `ringtone`.

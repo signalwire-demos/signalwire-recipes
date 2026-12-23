@@ -7,17 +7,15 @@
 ## What this demonstrates
 
 You send three requests. `POST /api/relay/rest/verified_caller_ids` carries
-the number and a display name; the vendored REST spec titles it "Create
-verified caller ID". `PUT /api/relay/rest/verified_caller_ids/{id}/verification`
-carries `verification_code`, titled "Validate verification code". `POST` to
-that same path is "Redial verification call". The SDK wraps the three as
-`create`, `submit_verification` and `redial_verification` on
-`client.verified_callers`.
+the number and a display name; the REST spec titles it "Create verified caller
+ID". `PUT /api/relay/rest/verified_caller_ids/{id}/verification` carries
+`verification_code`, titled "Validate verification code". `POST` to that same
+path is "Redial verification call". The SDK wraps the three as `create`,
+`submit_verification` and `redial_verification` on `client.verified_callers`.
 
-The verifier checks the three requests against that spec. It marks `number` as
-the one required field on create and `verification_code` as required on the
-PUT. The spec's response schema carries `id`, `number`, `name`, `verified`,
-`verified_at` and `status`.
+The spec marks `number` as the one required field on create and
+`verification_code` as required on the PUT. The spec's response schema carries
+`id`, `number`, `name`, `verified`, `verified_at` and `status`.
 
 ## How it works
 
@@ -64,30 +62,13 @@ python app.py resend <id>                          # if nobody caught the code
 Use a number you can answer. There is no server to expose; each command speaks
 to the REST API and exits.
 
-## Verify it
-
-No network, no account.
-
-```bash
-python verify.py          # from the recipe folder, not python/
-```
-
-The verifier swaps the SDK's HTTP layer for a recorder, calls your three
-helpers, and asserts the following.
-
-- `start` makes one `POST` to the documented path with exactly `number` and `name`
-- `confirm` makes one `PUT` to the id's verification path with exactly `verification_code`
-- `resend` makes one `POST` to that verification path with no body
-- every body field is documented and every required field is present, per the vendored spec
-- the spec's required list for create is exactly `number`
-
 ## Limitations
 
-The verifier proves the three requests. Whether the phone rings, what the code
-is, and when `verified` flips are the platform's side of a live run.
+The tests behind this recipe cover the three requests. Whether the phone
+rings, what the code is, and when `verified` flips are the platform's side of
+a live run.
 
 ## What to change first
 
-Remove `name=name` from `start` and run the verifier. The exact-body assertion
-fails, though the spec would still accept the request: `name` is optional and
-`number` is the only required field.
+Give each caller ID a `name` your team will recognise. It is optional in the
+spec, and `number` is the only required field.

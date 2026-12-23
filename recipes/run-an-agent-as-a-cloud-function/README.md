@@ -60,35 +60,18 @@ the function's configuration set the two `SWML_BASIC_AUTH_*` variables and
 does not have. Point a number's SWML webhook at
 `https://<user>:<password>@<api-id>.execute-api.<region>.amazonaws.com/`.
 
-## Verify it
-
-No network, no account, no AWS.
-
-```bash
-python verify.py          # from the recipe folder, not python/
-```
-
-The verifier sets `AWS_LAMBDA_FUNCTION_NAME` so `run()` takes the Lambda branch,
-builds API Gateway events by hand, and asserts the following.
-
-- `GET /` with the right `Authorization` header returns `statusCode` 200, a JSON content type, and a body that parses and validates as SWML with the one tool
-- that tool's `web_hook_url` is `https://<user>:<password>@<the SWML_PROXY_URL_BASE host>/swaig/` with a per-call token, which is what makes tool calls reach the function; in serverless mode the SDK drops the agent's route from the path
-- `POST /swaig` with the platform's tool payload returns 200 and the handler's exact result
-- the same POST with no header, or with the wrong password, returns 401 with a `WWW-Authenticate` challenge
-
 ## Limitations
 
-The verifier proves the Lambda branch on this machine, not a deployment. Cold
-starts, timeouts and API Gateway's own configuration are yours to size.
+The tests behind this recipe cover the Lambda branch on this machine, not a
+deployment. Cold starts, timeouts and API Gateway's own configuration are
+yours to size.
 
 The SDK renders tool webhooks and `post_prompt_url` from the host it computes
 in `get_full_url` (`agent_base.py`), which honours `SWML_PROXY_URL_BASE`. A
-deployment without it has no working tools; the verifier sets it and checks the
-rendered URL.
+deployment without it has no working tools.
 
 ## What to change first
 
-Delete `AWS_LAMBDA_FUNCTION_NAME` from the verifier's environment and run it.
-`run()` no longer detects Lambda and tries to start a server, so the first
-assertion never gets a dict back. The mode is the environment, and only the
-environment.
+Replace the agent with your own and deploy it the same way. `run()` detects
+Lambda from `AWS_LAMBDA_FUNCTION_NAME`. Without that variable the same file
+starts a local server, so you can try it before you deploy.

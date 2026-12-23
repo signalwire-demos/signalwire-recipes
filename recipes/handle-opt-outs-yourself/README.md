@@ -15,9 +15,9 @@ side, and two pieces of your code keep it. One is the handler that receives
 the inbound message webhook, behind the platform's signature. The other is the
 send path that consults the record before it builds a request.
 
-The vendored REST spec documents the inbound message webhook. SignalWire POSTs
-a JSON body whose `message` object carries `from`, `to`, `body`, `type` and
-seven more required fields, and it expects a SWML document in reply.
+The REST spec documents the inbound message webhook. SignalWire POSTs a JSON
+body whose `message` object carries `from`, `to`, `body`, `type` and seven
+more required fields, and it expects a SWML document in reply.
 
 ## How it works
 
@@ -80,28 +80,6 @@ curl -X POST http://localhost:8080/send -H 'Content-Type: application/json' \
 The record is in that process, so the send has to go through it. `/send` is
 your send path with no authentication of its own; put yours in front of it.
 
-## Verify it
-
-No network, no account.
-
-```bash
-cd ..                     # back to the recipe folder
-python verify.py
-```
-
-The verifier drives the Flask app with its test client and swaps the SDK's HTTP
-layer for a recorder. It asserts the following.
-
-- the fixture carries every field the spec's inbound message webhook requires, at both levels, and no field the spec lacks
-- an inbound webhook with no signature, or a wrong one, is refused with 403 and records nothing, even when its body says START
-- a plain message answers with a document that validates and holds no verbs, and records nothing
-- " Stop " answers with a document whose one method is `reply` from the receiving number to the sender with the exact confirmation text, and the handler records the sender
-- every document is checked against the documented Messaging method set, because the bundled schema is the Calling one, which refuses `reply` and accepts `send_sms`
-- `send` to that number raises `OptedOut` naming it, and the recorder saw no request; `POST /send` for it answers 403 with the reason
-- `send` to another number makes one `POST` to the documented messages path with exactly `to`, `from` and `body`; `POST /send` for it answers 202
-- "START" answers with the exact resume text, clears the record, and the next `send` to that number goes out
-- each of the six keywords records the sender in lower, upper and mixed case; a sentence containing one does not
-
 ## Limitations
 
 The record is a dictionary in the process. Replace `OPT_OUTS` with your
@@ -113,7 +91,6 @@ your counsel, not for the platform.
 
 ## What to change first
 
-In `send()`, move the `http.post(...)` call above the `if to in OPT_OUTS`
-check, keep its result in a variable, and return that after the check. Run the
-verifier. The refusal assertion fails because the recorder saw a request, which
-is the failure this recipe exists to prevent.
+Keep the opt-out list in your own database. Leave the `if to in OPT_OUTS`
+check in `send()` above the request, so a text to a number that opted out
+never reaches the platform.

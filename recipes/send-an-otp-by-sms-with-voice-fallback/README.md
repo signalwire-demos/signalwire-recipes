@@ -39,17 +39,6 @@ curl -X POST localhost:8080/otp/start  -H 'content-type: application/json' -d '{
 curl -X POST localhost:8080/otp/verify -H 'content-type: application/json' -d '{"request_id": "...", "token": "123456"}'
 ```
 
-## Verify it
-
-```bash
-python verify.py          # from the recipe folder, not python/
-```
-
-With the HTTP layer recorded, the verifier checks the three documented MFA requests
-and their required bodies against `tools/openapi/rest.json`. It also confirms that the
-voice fallback carries the same parameters as the SMS send, and that the application
-generates no codes of its own.
-
 ## What to change first
 
 Use the verified request id to unlock an agent's tools

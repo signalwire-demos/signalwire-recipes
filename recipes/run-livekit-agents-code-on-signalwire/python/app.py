@@ -12,7 +12,7 @@ the session into an `AgentBase`. The instructions become the prompt text, each
 Python type hints. `run_app` then runs whatever the entrypoint left in
 `ctx._agent`, so the entrypoint builds it and hands it over; `run_app` does not
 build it for you, and logs "no agent was started" if nothing did. Two 3.0.1
-edges the verifier shows: the LiveKit default `max_endpointing_delay` renders
+edges to know: the LiveKit default `max_endpointing_delay` renders
 an `attention_timeout` below the schema's minimum, and `session.say()` before
 the build is dropped when `instructions` are set, because prompt text wins over
 the section it would add.

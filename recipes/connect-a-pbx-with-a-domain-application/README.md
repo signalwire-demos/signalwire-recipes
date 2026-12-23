@@ -56,20 +56,6 @@ address (the `to_pbx` section of `swml/agent.yaml`). The served document sits
 behind the basic-auth credentials above, so a webhook URL into this app carries
 them as `https://<user>:<password>@<your-host>/from-pbx/`.
 
-## Verify it
-
-```bash
-python verify.py          # from the recipe folder, not python/
-```
-
-With the HTTP layer recorded, setup must make exactly the two documented requests,
-with the documented required fields checked against `tools/openapi/rest.json`. The
-verifier also asserts:
-
-- IP auth is enabled with our PBX addresses
-- our SWML URL is the handler
-- both SWML documents validate and connect in the right direction
-
 ## What to change first
 
 Replace `connect: { to: "${call.to}" }` in the inbound document with an `ai`

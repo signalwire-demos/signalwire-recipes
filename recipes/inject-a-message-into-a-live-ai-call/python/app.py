@@ -1,7 +1,7 @@
 """Inject a message into a live AI call.
 
 One REST command, `calling.ai_message`, addresses a call that is already
-running an AI agent, by id. The vendored REST spec describes `role: system` as
+running an AI agent, by id. The REST spec describes `role: system` as
 injecting "instructions or context that modify the AI's behavior
 mid-conversation without the caller hearing it". The same command carries
 `global_data` to merge into the session, or `reset` with a new system prompt.

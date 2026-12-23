@@ -6,14 +6,14 @@
 
 ## What this demonstrates
 
-SignalWire fetches SWML with a POST the vendored REST spec documents as the
-inbound call webhook. Its `call` object requires `call_id`, `direction`,
-`type`, `from`, `to` and six more fields, and carries `to_number` for phone
-calls. The spec describes `to` as "The number/URI of the destination of this
-call". This handler computes a document per request. It keys a table of lines by dialed number and judges the clock in the
-line's own time zone with `zoneinfo`. It builds one of three documents with
-`SWMLService`: greet and `connect`, play the hours and hang up, or not in
-service.
+SignalWire fetches SWML with a POST the REST spec documents as the inbound
+call webhook. Its `call` object requires `call_id`, `direction`, `type`,
+`from`, `to` and six more fields, and carries `to_number` for phone calls. The
+spec describes `to` as "The number/URI of the destination of this call". This
+handler computes a document per request. It keys a table of lines by dialed
+number and judges the clock in the line's own time zone with `zoneinfo`. It
+builds one of three documents with `SWMLService`: greet and `connect`, play
+the hours and hang up, or not in service.
 
 ## How it works
 
@@ -69,33 +69,11 @@ and destinations in `LINES`, then point every one of those numbers' SWML
 webhooks at `https://<user>:<password>@<your-host>/swml`, with the pair from
 `.env`. Call each and listen for its greeting.
 
-## Verify it
-
-No network, no account.
-
-```bash
-cd ..                     # back to the recipe folder
-python verify.py
-```
-
-You drive the Flask app with its test client and a frozen clock, and assert
-the following.
-
-- the fixture carries every field the spec's inbound call webhook requires, at both levels, and nothing the spec lacks
-- the spec describes `to` as the destination, and `phone` is in the type enum
-- a request without the basic-auth pair, or with the wrong password, gets 401 and no document
-- at 16:30 UTC each of the two numbers gets `answer`, `play`, `connect`, `hangup`
-- each carries its own complete greeting and its own `connect` destination and timeout
-- at 01:00 UTC each gets `answer`, `play`, `hangup`, with its own hours in the message
-- two instants one minute apart, 15:59 and 16:00 in Los Angeles, fall on opposite sides of the workshop's close
-- at the same two instants Denver stays open, so the zone on the line decides
-- a number in neither line gets the not-in-service message and no `connect`
-- every document validates against the bundled schema, and `dialed()` prefers `to_number` over `to`
-
 ## Limitations
 
-You prove the documents against a frozen clock. What the caller hears, and
-whether the destination answers, are the platform's side of a live call.
+The tests behind this recipe cover the documents against a frozen clock. What
+the caller hears, and whether the destination answers, are the platform's side
+of a live call.
 
 The table is a dictionary and the hours are one window a day. Holidays,
 lunch breaks and per-day schedules are yours to model; the branch point stays
@@ -103,7 +81,6 @@ the same.
 
 ## What to change first
 
-Change the workshop's `tz` to `America/Denver` and run the verifier. The 15:59
-edge case fails, because 22:59 UTC is 16:59 in Denver and the workshop closes
-at 16:00. The zone belongs to the line, and the verifier holds each line to its
-own.
+Put your own lines in the table, each with its own `tz`. The zone belongs to
+the line: 22:59 UTC is 16:59 in Denver, so a Denver workshop that closes at
+16:00 is already shut.

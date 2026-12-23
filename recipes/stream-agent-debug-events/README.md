@@ -60,29 +60,9 @@ tunnel such as ngrok and use that hostname. Point a number's SWML webhook at
 `https://<user>:<password>@<your-host>/watched/`, call, and interrupt the agent
 mid-sentence. The `debug_event` log line names the event.
 
-## Verify it
-
-No network, no account. The verifier drives the agent's own HTTP app with
-FastAPI's test client and POSTs events in the documented shape.
-
-```bash
-python verify.py          # from the recipe folder, not python/
-```
-
-It renders and validates the SWML, then asserts the following.
-
-- `params.debug_webhook_url` points at this agent's `/debug_events` route and `debug_webhook_level` is 1
-- with `DEBUG_LEVEL=2` the document says 2
-- the route refuses a POST without basic auth and does not call the handler
-- the route refuses a GET with 405
-- a `barge` POST returns `{"status": "ok"}` and the handler receives `("barge", call_id)`
-- an `llm_error` POST reaches the handler, which records the body on its own list
-- a body with `action` but no `label` reaches the handler under the action name
-- the plain-SWML surface validates with the same two params
-
 ## Limitations
 
-The verifier posts events of the documented shape; it cannot generate the
+The tests behind this recipe post events of the documented shape, not the
 platform's own. Which labels arrive at level 1 is the SDK's description, not
 something proven here.
 
@@ -93,8 +73,6 @@ the stream rather than stopping it.
 
 ## What to change first
 
-Remove `enable_debug_events` from `__init__` and run the verifier. The first
-assertion fails because `params` no longer carries the URL, and the platform
-has nowhere to send anything. The verifier already renders at levels 1 and 2
-itself; to hear level 2 on a call, set `DEBUG_LEVEL=2` in `.env` and run
-`python app.py`.
+Set `DEBUG_LEVEL=2` in `.env` and run `python app.py` to hear level 2 on a
+call. Keep `enable_debug_events` in `__init__`, or the platform has nowhere to
+send anything.

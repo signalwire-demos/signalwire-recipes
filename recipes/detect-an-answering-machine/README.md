@@ -56,26 +56,6 @@ cp ../.env.example .env          # add your credentials and From number
 python app.py +15552223333
 ```
 
-## Verify it
-
-No network, no account:
-
-```bash
-python verify.py          # from the recipe folder, not python/
-```
-
-With the HTTP layer replaced by a recorder, the verifier asserts:
-
-- one documented `dial`, carrying the document inline
-- `detect_machine` precedes the `switch`, and nothing plays before it
-- `detect_message_end` is on, with both timeouts set
-- the switch reads `detect_result`
-- every case is one of the six documented values, and `human`, `machine` and
-  `fax` are all handled
-- a fax hangs up, a human and a machine both hear the message
-- no branch offers a keypress, because the document collects no digits
-- the three unclassified outcomes fall to the default rather than being cased
-
 ## Limitations
 
 Detection costs time. `initial_timeout` is how long the call waits for a voice

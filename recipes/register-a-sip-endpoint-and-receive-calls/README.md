@@ -6,18 +6,19 @@
 
 ## What this demonstrates
 
-The vendored REST spec's
-`POST /api/fabric/resources/subscribers/{fabric_subscriber_id}/sip_endpoints`
-"Create Subscriber SIP credential" requires exactly `username` and `password`. It also takes
-`caller_id`, `send_as`, `ciphers`, `codecs` and `encryption`, whose values are
-`required`, `optional` or `default`. The subscriber it hangs off is one
-`POST /api/fabric/resources/subscribers` with an `email`, and
-`GET /api/fabric/resources/{id}/addresses` lists the subscriber's Fabric
-address. The bundled schema lists a "Call Fabric Resource address" among the
-forms `connect.to` takes. A document that connects to that address therefore
-sends a call to whatever registered with the credential. Whether it rings is
-the platform's side of a live call. You reach the REST calls as
-`client.fabric.subscribers.create`, `list_addresses` and `create_sip_endpoint`.
+The REST spec's `POST
+/api/fabric/resources/subscribers/{fabric_subscriber_id}/sip_endpoints`
+"Create Subscriber SIP credential" requires exactly `username` and `password`.
+It also takes `caller_id`, `send_as`, `ciphers`, `codecs` and `encryption`,
+whose values are `required`, `optional` or `default`. The subscriber it hangs
+off is one `POST /api/fabric/resources/subscribers` with an `email`, and `GET
+/api/fabric/resources/{id}/addresses` lists the subscriber's Fabric address.
+The bundled schema lists a "Call Fabric Resource address" among the forms
+`connect.to` takes. A document that connects to that address therefore sends a
+call to whatever registered with the credential. Whether it rings is the
+platform's side of a live call. You reach the REST calls as
+`client.fabric.subscribers.create`, `list_addresses` and
+`create_sip_endpoint`.
 
 ## How it works
 
@@ -77,31 +78,11 @@ exits. Register your softphone with the username, the password and the SIP
 domain your Dashboard shows for the Space. Serve the document from any SWML
 webhook, point the main number at it, and call.
 
-## Verify it
-
-No network, no account.
-
-```bash
-cd ..                     # back to the recipe folder
-python verify.py
-```
-
-You swap the SDK's HTTP layer for a recorder that answers with a resource, one
-address and one credential. You call the helpers and assert the following.
-
-- `create_subscriber` makes one `POST` to the documented subscribers path with exactly `email` and `display_name`, then one `GET` of its addresses with no body or query
-- `add_sip_credential` makes one `POST` to the documented subscriber SIP endpoints path with exactly `username`, `password` and `caller_id`
-- with no password it stops with a message naming `SIP_PASSWORD`, and makes no request
-- the spec requires exactly `username` and `password` there, documents `caller_id`, `send_as`, `ciphers`, `codecs` and `encryption`, and gives `encryption` exactly three values
-- the spec's `201` response carries `id`, `username`, `caller_id` and `encryption`; the subscriber requires exactly `email`
-- the document validates, its verbs are `answer`, `connect`, `hangup`, and `connect` is exactly the address with a 30-second timeout
-- the bundled schema lists a Call Fabric Resource address among the forms `connect.to` takes
-
 ## Limitations
 
-You prove the requests, the shapes and the document. Whether the softphone
-registers and rings, and which SIP domain it registers against, are the
-platform's side. The domain is in your Dashboard, not in the vendored spec.
+The tests behind this recipe cover the requests and the document. Whether the
+softphone registers and rings is the platform's side. The SIP domain it
+registers against is in your Dashboard, not in the REST spec.
 
 The spec also documents `POST /api/fabric/resources/sip_endpoints`, a
 credential that is not under a subscriber. Its documented required list
@@ -110,7 +91,5 @@ subscriber form.
 
 ## What to change first
 
-Pass `encryption="required"` in `add_sip_credential` and run the verifier. The
-exact-body assertion fails, and the enum assertion says the value is legal. Put
-it in the expected body too, and the same document rings a softphone that only
-registers over TLS.
+Pass `encryption="required"` in `add_sip_credential` if the softphone must use
+encryption. The spec's other two values are `optional` and `default`.

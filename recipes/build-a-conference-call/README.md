@@ -59,25 +59,6 @@ python app.py
 Point one number at `https://<your-host>/conference/host` and the others at
 `https://<your-host>/conference`.
 
-## Verify it
-
-No network, no account:
-
-```bash
-python verify.py          # from the recipe folder, not python/
-```
-
-All three documents validate against the SWML schema. The verifier asserts:
-
-- the host, guest and hand-written documents all name the same room
-- only the host has `start_on_enter` and `end_on_exit`
-- `max_participants` is inside the documented range
-- mute, unmute, remove and list are documented Compatibility requests,
-  checked against `tools/openapi/compat.json`
-- muting sends `Muted: true` and unmuting sends `Muted: false`
-- both documents subscribe to `join`, and the webhook records the conference
-  SID for a joining member
-
 ## Limitations
 
 The room is a string, so anyone who can serve a document naming it can join.

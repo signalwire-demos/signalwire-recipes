@@ -31,10 +31,10 @@ Four things the handler does that a survey needs.
 - `/begin` sends texts at your expense, so it is behind a key the server holds
   and your systems present as `X-Survey-Key`. The public internet gets a 403.
 
-The vendored REST spec documents the inbound payload as `{message, vars,
-params}`, where `message` carries `from`, `to` and a `body` that may be null.
-The first question goes out as `POST /api/messaging/messages`, which requires
-`to` and `from`.
+The REST spec documents the inbound payload as `{message, vars, params}`,
+where `message` carries `from`, `to` and a `body` that may be null. The first
+question goes out as `POST /api/messaging/messages`, which requires `to` and
+`from`.
 
 ## How it works
 
@@ -110,31 +110,11 @@ Survey traffic from a 10DLC number needs a registered campaign; see
 Opt-outs are yours to honour. STOP is handled here, and in full in
 [Handle SMS STOP and START in your own code](../handle-opt-outs-yourself/).
 
-## Verify it
-
-No network, no account.
-
-```bash
-python verify.py          # from the recipe folder, not python/
-```
-
-The verifier points the state at a temporary file, swaps the HTTP layer for a
-recorder, and asserts the following.
-
-- `begin` sends one documented `POST /api/messaging/messages` with `to`, `from` and the first question, and writes step 0
-- the module is reloaded before the replies, so the state came from the file and not from memory
-- a reply that does not fit is re-asked and the step stays at 0; `4`, `Yes` and a comment advance through the second and third questions to the closing line, and the three answers are on disk
-- a text after the last question, and a text from a number not in a survey, each get an empty document and change nothing
-- STOP marks the number, a second `begin` for it raises with no request made
-- the Flask route returns 403 to an unsigned POST and 200 to one signed with the documented HMAC
-- the same `message_id` delivered twice gets the same reply and leaves the state exactly as it was, a late retry of an earlier answer does too, a retried final answer gets the closing line again, and a retry after STOP gets an empty document
-- `/begin` refuses a missing or wrong `X-Survey-Key` with 403 and no request, and sends with the right one
-- the TypeScript surface runs the same turns from an empty file to the same replies and state, answers a redelivered message without moving, refuses the same `begin`, and its server gates the signature and the key the same way
-
 ## Limitations
 
-The verifier proves the handler and the requests, not delivery. Whether a
-question reaches the phone, and how long a customer takes to answer, are live.
+The tests behind this recipe cover the handler and the requests, not delivery.
+Whether a question reaches the phone, and how long a customer takes to answer,
+are live.
 
 The state file is a stand-in. Two server processes sharing one file would
 race; a database with the number as the key is the real version.
@@ -144,6 +124,5 @@ collect and record before `begin`, and the recipe does not claim otherwise.
 
 ## What to change first
 
-Change `"4"` in the verifier's second turn to `"four"` and run it. The re-ask
-comes back instead of the next question and the step stays put. That is the
-point: the survey advances only on an answer it can store.
+Write your own questions. The survey advances only on an answer it can store,
+so a reply of "four" where a digit is expected gets the same question again.

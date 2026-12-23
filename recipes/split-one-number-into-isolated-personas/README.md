@@ -62,25 +62,6 @@ tunnel such as ngrok and use that hostname. Point a number's SWML webhook at
 `https://<user>:<password>@<your-host>/front-door/`, ask for support, then ask
 for a price.
 
-## Verify it
-
-No network, no account.
-
-```bash
-python verify.py          # from the recipe folder, not python/
-```
-
-It renders and validates the SWML, reads `ai.prompt.contexts`, and asserts the
-following.
-
-- the contexts are exactly `default`, `sales`, `support` and `billing`
-- the default context's step names no functions and lists exactly the three personas in `valid_contexts`, and it omits `isolated`
-- each persona context carries `isolated: true` and a `Role` section naming its desk
-- each persona has one step whose `functions` is exactly its own tool, with `valid_contexts` back to `default` and `end: true`
-- no persona step names another persona's tool, checked before the exact list
-- all three tools exist on the agent, so the steps are what scopes them, and each answers with its fixed reply and no action
-- the bundled schema documents `isolated` on a context as a boolean that "resets conversation history to only the system prompt"
-
 ## Limitations
 
 A step is not a security boundary. `functions` shapes which tools the platform
@@ -90,11 +71,9 @@ itself.
 Isolation wipes what the caller already said, per the schema's description of
 `isolated`. You carry what the next desk needs to know some other way.
 
-The three tools are stubs with fixed replies, which the verifier asserts.
+The three tools are stubs with fixed replies.
 
 ## What to change first
 
-Add `"quote_price"` to the support step's `functions` and run the verifier. The
-cross-persona assertion fails first, because the support step now names another
-persona's tool. What a desk offers is exactly the list on its step, and nothing
-else decides it.
+Write your own desks. What a desk offers is exactly the `functions` list on
+its step, so keep each persona's tools on that persona's steps.

@@ -43,16 +43,6 @@ PUBLIC_URL=https://<your-host> python app.py
 
 Point the number's SWML webhook at `https://<your-host>/fax`.
 
-## Verify it
-
-```bash
-python verify.py          # from the recipe folder, not python/
-```
-
-Both surfaces validate against the SWML schema and consist of exactly
-`answer → receive_fax(status_url) → hangup`; the status webhook stores pages
-and the document URL only for a successful receive.
-
 ## What to change first
 
 Feed the document URL to `extract-structured-data-after-a-call`'s sibling

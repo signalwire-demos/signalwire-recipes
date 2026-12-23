@@ -60,25 +60,6 @@ python app.py
 
 Point a phone number's SWML webhook at `https://<user>:<password>@<your-host>/booking/`, using the credentials you set. Without them the request is refused.
 
-## Verify it
-
-No network, no account:
-
-```bash
-python verify.py          # from the recipe folder, not python/
-```
-
-It renders the SWML and runs the handlers, asserting:
-
-- `identify_bike` exposes two tools and offers the model no `next_step`
-- an unserviceable bike is refused and writes no state
-- a serviceable one is normalised and written as `set_global_data`
-- `start_scheduling` is refused with no state, and refused again when the state
-  is present but unserviceable
-- with real state it emits `{"change_step": "schedule"}`, and the SDK method
-  name appears nowhere in the payload
-- `confirm_slot` refuses with no recorded bike, however the call reached it
-
 ## Limitations
 
 This governs one transition. A flow with several gates wants the check factored

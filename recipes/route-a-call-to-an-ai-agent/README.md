@@ -71,25 +71,6 @@ cp ../.env.example .env
 npm start
 ```
 
-## Verify it
-
-No network, no account:
-
-```bash
-python verify.py          # from the recipe folder, not python/
-```
-
-With the HTTP layer replaced by a recorder, the verifier asserts:
-
-- exactly two requests, in dependency order
-- the create is a documented POST to `swml_webhooks` carrying the agent URL as
-  `primary_request_url`, checked against `tools/openapi/rest.json`
-- a fallback URL is set
-- the bind is a documented POST to that resource's `phone_routes`
-- `handler` is `calling`, one of the two values the spec's enum allows, and not `messaging`
-- the bind uses the id the create returned, not a value from configuration
-- the TypeScript surface, through a captured fetch, makes the same two requests with the same two bodies
-
 ## Limitations
 
 This points a number at an agent. It does not check the agent answers: a

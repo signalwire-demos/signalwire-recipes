@@ -93,24 +93,6 @@ Point a number at `https://your-host/front-desk/` behind the basic auth in
 `.env`. Call it, say something worth remembering, hang up. Call again from
 the same number.
 
-## Verify it
-
-No network, no account.
-
-```bash
-python verify.py          # from the recipe folder, not python/
-```
-
-The verifier drives the agent's real app with `TestClient` and asserts the
-following.
-
-- a SWML request whose body carries `call.from` renders `save_conversation: true`, a `conversation_id` built from that number, a `post_prompt`, and a `post_prompt_url` ending in the post-prompt route, and the document validates
-- a second caller renders a second id, and a request with no caller renders none
-- a `post_conversation` POST for each caller returns `{"success": true}` and both summaries are in the file
-- after a module reload, `fetch_conversation` for the first caller returns `{"conversation_summary": ...}` with that caller's text, an unknown id returns `{}`, and the file is unchanged
-- an unauthenticated fetch is a 401
-- the TypeScript surface renders the same two params per caller, points `post_prompt_url` at its own handler, and that handler saves, answers the fetch, returns `{}` for an unknown id, and refuses a request without credentials
-
 ## Limitations
 
 A caller whose number carries no digits, an anonymous call or a SIP URI
@@ -118,9 +100,9 @@ without any, gets no conversation id. Nothing is saved or fetched for them.
 One memory shared by every anonymous caller would hand one caller's summary to
 the next.
 
-The verifier proves the document and the two POSTs, not what the model does
-with the summary on the next call. That is the prompt's job, and the *Memory*
-section is where it is asked.
+The tests behind this recipe cover the document and the two POSTs, not what
+the model does with the summary on the next call. That is the prompt's job,
+and the *Memory* section is where it is asked.
 
 The exact shape of the platform's fetch request is documented in the SDK's
 route rather than in a spec. The recipe reads `action` and `conversation_id`
@@ -128,7 +110,6 @@ from the body, as the route does.
 
 ## What to change first
 
-Remove `"save_conversation": True` from `configure` and run the verifier. The
-document still carries the id and the post prompt, and the first assertion
-fails. That is the point: without that flag nothing is saved, and the next call
-has nothing to fetch.
+Edit the *Memory* section of the prompt to say how to greet a returning
+caller. Keep `"save_conversation": True`. Without it nothing is saved, and the
+next call has nothing to fetch.

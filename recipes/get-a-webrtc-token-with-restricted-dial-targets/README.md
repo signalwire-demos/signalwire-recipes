@@ -57,26 +57,6 @@ python app.py
 The browser side is `call-from-a-browser`, with this `/token` route in place of
 the subscriber one.
 
-## Verify it
-
-No network, no account:
-
-```bash
-python verify.py          # from the recipe folder, not python/
-```
-
-With the HTTP layer replaced by a recorder, the verifier asserts:
-
-- one documented POST to `/api/fabric/guests/tokens`, checked against
-  `tools/openapi/rest.json`
-- `allowed_addresses` is exactly the list for that page, and a page offering
-  two desks gets both
-- the list is within the documented maximum, and an expiry is set
-- a request that also sends `allowed_addresses` and `address` changes nothing
-  about what is minted
-- three kinds of unknown page return 404 and make no request at all
-- neither the API token nor the project ID appears in any response
-
 ## Limitations
 
 A guest token is bearer authority. Anyone with a copy has the reach of the visitor it

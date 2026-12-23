@@ -58,19 +58,6 @@ python app.py
 
 Set the number's message handler to `https://<your-host>/sms`.
 
-## Verify it
-
-```bash
-python verify.py          # from the recipe folder, not python/
-```
-
-It drives the webhook with the documented payload and asserts:
-
-- the returned document is a `reply` whose body follows the keyword
-- a media-only MMS records the attachment URL
-- STOP is recorded
-- the YAML switch covers the same keywords
-
 ## What to change first
 
 Replace the static replies with `run-the-same-agent-over-text`: forward the

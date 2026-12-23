@@ -6,12 +6,12 @@
 
 ## What this demonstrates
 
-`POST /api/relay/rest/addresses` creates the address. The vendored REST spec
-requires `label`, `country`, `first_name`, `last_name`, `street_number`,
-`street_name`, `city`, `state` and `postal_code`. It takes `emergency_enabled`,
+`POST /api/relay/rest/addresses` creates the address. The REST spec requires
+`label`, `country`, `first_name`, `last_name`, `street_number`, `street_name`,
+`city`, `state` and `postal_code`. It takes `emergency_enabled`,
 `auto_correct_address`, `address_type` and `address_number` as options. `POST
-/api/relay/rest/phone_numbers/{id}/e911_address` with `e911_address_id` attaches
-the address to a number.
+/api/relay/rest/phone_numbers/{id}/e911_address` with `e911_address_id`
+attaches the address to a number.
 
 The SDK wraps the first call as `client.addresses.create`. Its addresses
 namespace, `signalwire/rest/namespaces/addresses.py`, has no method for the
@@ -71,28 +71,11 @@ your project. This creates an emergency location on your account, and a wrong
 one is worse than none. `register` reads the `id` from the create response and
 attaches it; the two halves are also callable on their own.
 
-## Verify it
-
-No network, no account.
-
-```bash
-python verify.py          # from the recipe folder, not python/
-```
-
-You swap the SDK's HTTP layer for a recorder. It answers the create with an id
-and the numbers list with two numbers. You call `register` and assert the
-following.
-
-- the flow makes three requests in order: `POST` the addresses path, `GET` the numbers list with `filter_number` set to the number, `POST` the number's e911 path
-- the spec's required set for the create is exactly the nine names the verifier expects
-- the create body carries those nine, `emergency_enabled: true` and the three optional fields, and every field is documented
-- the attach body is exactly `e911_address_id` with the id the create returned, which is the spec's whole required list for that call
-
 ## Limitations
 
-The verifier proves the requests. Address validation, and whether the platform
-accepts the address as an emergency location, happen on the live call to the
-API.
+The tests behind this recipe cover the requests. Address validation, and
+whether the platform accepts the address as an emergency location, happen on
+the live call to the API.
 
 There is no SDK method for the attach call in 3.0.1, so the recipe reaches for
 the shared HTTP client. A later SDK may add a wrapper.
@@ -103,6 +86,6 @@ spec's `emergency_enabled` behaviour before trying another.
 
 ## What to change first
 
-Drop `postal_code` from the `create` body and run the verifier. The required-list
-assertion fails, which is the point: the spec, not this recipe, decides what an
-emergency address must carry.
+Fill in the address of the place where the number is really answered. Every
+field in the `create` body that the spec requires has to be there,
+`postal_code` included.

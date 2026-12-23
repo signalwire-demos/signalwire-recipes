@@ -47,22 +47,6 @@ PUBLIC_URL=https://<your-host> python app.py
 Point a phone number's SWML webhook at
 `https://<user>:<password>@<your-host>/intake/`.
 
-## Verify it
-
-No network, no account:
-
-```bash
-python verify.py          # from the recipe folder, not python/
-```
-
-It renders both agents' SWML and asserts:
-
-- `persist_global_data` is set on each
-- the intake tool emits a `set_global_data` action and a `SWML` + `transfer`
-  action
-- no collected value appears in the transfer URL
-- the billing prompt reads the same `global_data` keys
-
 ## Limitations
 
 Context travels with the call, not with the caller. Recognising a returning caller

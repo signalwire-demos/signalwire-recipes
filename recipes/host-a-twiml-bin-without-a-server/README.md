@@ -14,10 +14,9 @@ the only two fields the spec requires, and answers with a resource whose
 number you own to it, by the number's resource id, which is what the lookup in
 between is for.
 
-That is the Fabric form of a TwiML bin. The compat form is the same idea
-under the Twilio-shaped path: `POST /api/laml/2010-04-01/Accounts/<project>/LamlBins`
-with `Name` and `Contents`, which the verifier checks the compat spec still
-documents.
+That is the Fabric form of a TwiML bin. The compat form is the same idea under
+the Twilio-shaped path: `POST
+/api/laml/2010-04-01/Accounts/<project>/LamlBins` with `Name` and `Contents`.
 
 ## How it works
 
@@ -85,33 +84,11 @@ npm start point <script_id> +15551230000
 
 Call the number. Nothing of yours is running.
 
-## Verify it
-
-No network, no account.
-
-```bash
-python verify.py          # from the recipe folder, not python/
-```
-
-With the HTTP layer replaced by a recorder, the verifier asserts the following.
-
-- the expected document parses as cXML: `Response` holding a `Say` and a `Dial` with `timeout="20"` to the forwarding number
-- the create is a documented POST to `cxml_scripts` whose body is exactly `display_name` and those contents, and the spec requires exactly those two fields
-- the helper returns the id and the `request_url` from the response, and the spec documents `request_url` on the resource
-- the lookup is a documented GET whose `filter_number` the spec calls a contains match, and the listing answers with a longer neighbour first, so picking the first row would bind the wrong number
-- the bind is a documented POST to the script's `phone_routes` with a `handler` from the spec's enum
-- a listing without the number raises and sends no bind at all, on both surfaces
-- updating the script is a documented PUT of new `contents`
-- the compat spec documents `LamlBins` with `Name` required and `Contents`
-- the TypeScript surface makes the same three requests with the same bodies
-
-The forwarding number in the verifier is not either surface's default, so a
-surface that never read its environment would render a different document.
-
 ## Limitations
 
-The verifier proves the requests and the document, not the call. Whether the
-platform renders this cXML as expected on a live call is a call to make.
+The tests behind this recipe cover the requests and the document, not the
+call. Whether the platform renders this cXML as expected on a live call is a
+call to make.
 
 The TypeScript SDK prints a note on `assignPhoneRoute`, preferring its
 `phoneNumbers.setCxmlWebhook`, which writes a URL onto the number directly and

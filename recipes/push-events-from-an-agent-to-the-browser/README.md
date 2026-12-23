@@ -6,14 +6,13 @@
 
 ## What this demonstrates
 
-`FunctionResult.swml_user_event(event)` wraps a `user_event` verb in a one-verb
-SWML document and adds it as a `SWML` action on the tool result. The bundled
-schema says `user_event` "allows the user to set and send events to the
-connected client on the call". It notes the verb is "commonly used with the
-browser-sdk" and that "the event object can be any valid JSON object". The
+`FunctionResult.swml_user_event(event)` wraps a `user_event` verb in a
+one-verb SWML document and adds it as a `SWML` action on the tool result. The
+bundled schema says `user_event` "allows the user to set and send events to
+the connected client on the call". It notes the verb is "commonly used with
+the browser-sdk" and that "the event object can be any valid JSON object". The
 handler validates the supplied slot id and chooses the event payload. The
-result carries the `event` as data and a `response` string as text, and the
-verifier asserts both exactly.
+result carries the `event` as data and a `response` string as text.
 
 ## How it works
 
@@ -43,9 +42,8 @@ Nothing here reserves the slot; the event reports a choice.
 
 The `swml/` surface places a `user_event` in a plain document before the `ai`
 verb. Your backend can push the same shape mid-call with the REST command
-`calling.user_event`. The vendored REST spec's variant for that command
-requires `command`, `id` and `params`, and `event` is the one required key in
-`params`. The verifier reads that from the spec.
+`calling.user_event`. The REST spec's variant for that command requires
+`command`, `id` and `params`, and `event` is the one required key in `params`.
 
 ## Run it
 
@@ -67,35 +65,16 @@ Fabric address's SWML handler, at
 `https://<user>:<password>@<your-host>/booking/`. Dial that number or address
 from your Browser SDK page, pick a slot by voice, and watch the page.
 
-## Verify it
-
-No network, no account.
-
-```bash
-python verify.py          # from the recipe folder, not python/
-```
-
-It renders and validates the SWML, runs the handler, and asserts the following.
-
-- the tool's `slot` parameter carries the three slot ids as an `enum`
-- a valid slot returns the exact payload: one `SWML` action holding one `user_event` with the exact `event` object, and the exact `response`
-- that inline document validates against the bundled schema
-- a `user_event` with no `event` fails the schema
-- an unknown slot returns `INVALID` with no action
-- the REST spec's `calling.user_event` variant requires `command`, `id` and `params`, with `event` the one required key in `params`
-- the plain-SWML surface validates and its verbs are `answer`, `user_event`, `ai`, with the exact event
-
 ## Limitations
 
-The verifier proves the document. How a page receives the event is the client
-side of a live call. The Browser SDK's documentation covers the call a page
-subscribes with.
+The tests behind this recipe cover the document. How a page receives the event
+is the client side of a live call. The Browser SDK's documentation covers the
+call a page subscribes with.
 
 The schema gives `user_event` no result variable. If the page must acknowledge,
 have it call your backend.
 
 ## What to change first
 
-Remove `"label": SLOTS[slot]` from the event and run the verifier. The exact
-payload assertion fails. On a live call the page would have to look the label
-up itself, so put in the event everything the page needs to render.
+Put everything your page needs to render into the event. Without `"label":
+SLOTS[slot]`, for example, the page would have to look the label up itself.

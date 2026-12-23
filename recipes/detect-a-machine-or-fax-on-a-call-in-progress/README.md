@@ -10,8 +10,7 @@ Answering machine detection usually runs inside the document, before the call
 says anything. This is the other case: the call is already up, and something
 outside it wants to know who is there. Any process holding the call id can ask.
 
-The vendored REST spec, `tools/openapi/rest.json`, is the authority for the
-shape.
+SignalWire's REST spec is the authority for the shape.
 
 - `calling.detect` requires `control_id` and `detect`. The `detect` object is
   one of three configs, each requiring a `type` from the enum `machine`, `fax`
@@ -87,37 +86,16 @@ Take the call id from a tool webhook, a status callback, or the `dial`
 response. The `status_url` needs a public route of yours, because that is where
 the result lands.
 
-## Verify it
-
-No network, no account.
-
-```bash
-python verify.py          # from the recipe folder, not python/
-```
-
-The verifier swaps the SDK's HTTP layer for a recorder, calls the four helpers,
-and asserts the following.
-
-- a detect with a missing or empty status URL raises before any request is made
-- `calling.detect` requires `control_id` and `detect`, and its description names both the `timeout` behaviour and the `status_url` delivery
-- the `detect` object is a `oneOf` of exactly the three documented configs, each requiring `type`, each carrying the same three-value enum
-- the machine defaults in the spec are 4.5, 1, 1.25, 6, false and true, and the params this recipe sends are documented properties
-- the fax tone enum is exactly `CNG`, `CED` and their lower-case forms
-- `calling.detect.stop` requires only `control_id`
-- each body equals the expected `{"command", "id", "params"}` shape
-- the TypeScript surface sends those same four bodies and refuses the same detect
-
 ## Limitations
 
-The verifier proves the requests, not the classification. Whether a given
-voicemail greeting reads as a machine is the platform's judgement, tuned by
-those thresholds.
+The tests behind this recipe cover the requests, not the classification.
+Whether a given voicemail greeting reads as a machine is the platform's
+judgement, tuned by those thresholds.
 
 One control id runs one detection. The spec says it must be unique per active
 detect on the call, so two detections at once need two ids.
 
 ## What to change first
 
-Change `"machine"` to `"voicemail"` in the `machine` helper and run the
-verifier. The type is outside the enum every config shares, and the exact body
-comparison fails, which is the point: three types are the whole vocabulary.
+Tune the machine thresholds to the voicemail greetings you meet. The detector
+types are fixed: `machine`, `fax` and `digit` are the whole vocabulary.

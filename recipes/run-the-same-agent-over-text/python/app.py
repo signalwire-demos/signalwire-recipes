@@ -5,7 +5,7 @@ too: `POST /api/ai/chat` takes a JSON-RPC 2.0 body whose `params.config_url`
 is the URL this agent serves its SWML from, and SignalWire fetches the
 definition server-to-server. One request is one turn. Six methods travel over
 the one endpoint: `create_conversation`, `chat`, `end_conversation`, `delete`,
-`chat_log` and `summarize` (the vendored REST spec, `tools/openapi/rest.json`).
+`chat_log` and `summarize`.
 
 `RestClient` in signalwire-sdk 3.0.1 wraps no method for this path, so the
 requests go through its HTTP layer directly. Later SDK releases ship

@@ -74,34 +74,11 @@ npm start
 Point a number's voice handler at `PUBLIC_URL/voice`, call it, leave a message
 and hang up. The text arrives when the transcription does.
 
-## Verify it
-
-No network, no account.
-
-```bash
-python verify.py          # from the recipe folder, not python/
-```
-
-The verifier drives both routes and records the outgoing message. It asserts
-the following.
-
-- the voice route answers `text/xml` that parses: `Response` holding a `Say` and a `Record` with `transcribe="true"`, `maxLength="120"`, `playBeep`, `finishOnKey` and `timeout`
-- the `transcribeCallback` is this app's transcription route carrying the caller as a query parameter
-- a signed `completed` callback sends one documented compat message to the owner, whose body is the caller, the words and the recording link
-- the same callback again sends nothing and answers "already texted"
-- a send whose response never arrives keeps its claim, so the same transcription afterwards sends nothing
-- a signed `failed` callback sends a message naming the recording and saying it was not transcribed
-- an unsigned callback is 403 and no message is sent
-- the compat spec's payload requires exactly the six fields used here, carries no caller field, and its status enum is `completed` or `failed`
-- the callback's own description names `transcribe=true` and calls the callbacks best-effort
-- the TypeScript surface renders the same document and sends the same two messages
-- a failed send on the TypeScript surface answers 500 rather than ending the process, and the request after it is served and finds the claim
-
 ## Limitations
 
-The verifier proves the document, the callback handling and the message. The
-quality of a transcription, and how long it takes to arrive, are live
-questions.
+The tests behind this recipe cover the document, the callback handling and the
+message. The quality of a transcription, and how long it takes to arrive, are
+live questions.
 
 The claim on a transcription is taken before the text is sent and is never
 given back. A send that reached SignalWire and lost its response looks like one
@@ -121,6 +98,6 @@ here, so the number in `OWNER_NUMBER` is the only place it lands.
 
 ## What to change first
 
-Drop `?from=` from `callback_url` and run the verifier. The document assertion
-fails, and on a real call the owner would get a text saying "Voicemail from
-unknown", because the payload never carried the caller.
+Set the owner's number and your own greeting. Keep `?from=` on `callback_url`.
+The payload does not carry the caller, so without it the text says "Voicemail
+from unknown".

@@ -44,23 +44,11 @@ Python:
 ```bash
 cd python
 pip install -r requirements.txt
+cp ../.env.example .env          # set SWML_BASIC_AUTH_PASSWORD
 SALES_NUMBER=+1555... SUPPORT_NUMBER=+1555... python app.py
 ```
 
 Point a phone number's SWML webhook at `https://<user>:<password>@<your-host>/ivr/`.
-
-## Verify it
-
-```bash
-python verify.py          # from the recipe folder, not python/
-```
-
-Both surfaces are validated against the SDK's bundled SWML schema. The verifier
-asserts:
-
-- one digit is collected
-- every case transfers to a section that exists
-- the default branch re-prompts
 
 ## What to change first
 

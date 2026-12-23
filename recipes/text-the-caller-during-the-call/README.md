@@ -65,26 +65,6 @@ Point a number's SWML webhook at
 `https://<user>:<password>@<your-host>/booking/`, agree a time, and watch your
 phone.
 
-## Verify it
-
-No network, no account.
-
-```bash
-python verify.py          # from the recipe folder, not python/
-```
-
-The verifier renders and validates the SWML, runs the handler with the payload
-shape the platform posts, and asserts the following.
-
-- the tool's only parameter is `appointment`
-- with `caller_id_num` present, the whole result equals the expected payload
-- that payload is one `SWML` action holding one `send_sms` to that number from `SMS_FROM`, with the exact body and tag
-- the inline SWML document validates against the bundled schema
-- an `appointment` containing another phone number leaves `to_number` as the caller's and lands in the body
-- with no caller number, or one that does not start with `+`, the response starts `NO_NUMBER` and carries no action
-- with no agreed time the response starts `INCOMPLETE` and carries no action
-- the plain-SWML surface validates and its `send_sms` goes to `%{call.from}`
-
 ## Limitations
 
 The handler learns nothing about delivery. Per the reference, the verb sets
@@ -96,6 +76,6 @@ The handler sends nothing when `caller_id_num` is absent or does not start with
 
 ## What to change first
 
-Add a `phone` property to the tool's parameters and run the verifier. The first
-assertion fails, which is the point: once the model can supply a number, the
-caller no longer binds the send.
+Rewrite the text for your own business. Do not give the tool a `phone`
+parameter: once the model can supply a number, the caller no longer decides
+where the text goes.

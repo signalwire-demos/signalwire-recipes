@@ -52,25 +52,6 @@ python app.py
 Point a phone number's SWML webhook at `https://<your-host>/listen`. The socket
 at `AUDIO_WS` has to be accepting connections before the call arrives.
 
-## Verify it
-
-No network, no account:
-
-```bash
-python verify.py          # from the recipe folder, not python/
-```
-
-The document validates against the SWML schema. The verifier asserts:
-
-- the verbs are `answer`, `tap`, `connect`, `hangup`, in that order
-- `tap` precedes `connect`, so the bridged leg is inside the tap
-- the URI is one of the documented schemes, and a WebSocket one here
-- `direction` is `both` and the codec is documented
-- a `control_id` is set, so the tap can be stopped
-- no `play`, `prompt`, `join_conference` or `say` appears anywhere. That is
-  what "the participants hear nothing" means in an artifact
-- the status webhook records the tap's state under its control id
-
 ## Limitations
 
 You have to run the socket. A tap with nowhere to connect is a call that works and a console that is silent. The

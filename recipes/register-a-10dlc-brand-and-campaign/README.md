@@ -54,22 +54,6 @@ python app.py register +1555... +1555...   # in another shell; edit BRAND/CAMPAI
 Brands carry a registration fee and campaigns a monthly fee, so read the numbers
 in the Dashboard before running this against a real project.
 
-## Verify it
-
-```bash
-python verify.py          # from the recipe folder, not python/
-```
-
-With the HTTP layer recorded, `register()` must make exactly three documented requests
-in order. The verifier asserts:
-
-- the campaign is created under the returned brand id
-- the order is created under the returned campaign id, with our numbers and
-  callback
-- brand and campaign fields match the documented reference lists (the OpenAPI
-  spec publishes no body schema for them)
-- the webhook records state by resource id
-
 ## What to change first
 
 Fill `BRAND` and `CAMPAIGN` with your real details, then wire the approved

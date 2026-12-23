@@ -7,9 +7,9 @@
 ## What this demonstrates
 
 Interruption is not a prompt problem. "Let the caller interrupt you" in the
-prompt does nothing to the audio pipeline; `enable_barge` does. This agent sets
-the turn-taking parameters the `ai.params` reference documents, from
-configuration. The verifier proves the document carries exactly them.
+prompt does nothing to the audio pipeline; `enable_barge` does. This agent
+sets the turn-taking parameters the `ai.params` reference documents, from
+configuration.
 
 Four groups of settings. `enable_barge`, `barge_min_words`, `transparent_barge`
 and `interrupt_on_noise` say when the caller's speech stops the agent.
@@ -66,13 +66,13 @@ default for eight of the ten, and none for `barge_min_words` or
 `interrupt_on_noise`.
 
 Two traps. `AIParams` accepts keys it does not know, so `enable_barg` renders,
-validates and does nothing; the verifier asserts the exact key set rather than
-only that the document validates. And an environment variable is always a
-string, so `ENABLE_BARGE=false` would reach the document as the word "false",
-which the reference does not list. The parser turns it into the boolean, and
-turns a whole `ENERGY_LEVEL` into an integer so both surfaces render the same
-number. A value that is not an integer where the schema wants one stops the
-process instead of shipping a document the platform refuses.
+validates and does nothing; check the spelling of every key you add. And an
+environment variable is always a string, so `ENABLE_BARGE=false` would reach
+the document as the word "false", which the reference does not list. The
+parser turns it into the boolean, and turns a whole `ENERGY_LEVEL` into an
+integer so both surfaces render the same number. A value that is not an
+integer where the schema wants one stops the process instead of shipping a
+document the platform refuses.
 
 ## Run it
 
@@ -97,35 +97,11 @@ Point a number at `https://<user>:<password>@<your-host>/front-desk/` and talk
 over the greeting: it finishes, because it is a static greeting. Then interrupt an answer with one word, and
 with four.
 
-## Verify it
-
-No network, no account.
-
-```bash
-python verify.py          # from the recipe folder, not python/
-```
-
-With `BARGE_MIN_WORDS` set to four so one value is off its default, the
-verifier renders the document and asserts the following.
-
-- `ai.params` equals the eleven configured keys and values, nothing more, and the document validates
-- the greeting is `static_greeting`, and the rendered prompt does not carry it, so the protected line is the one the platform speaks
-- the schema's bounds are what this README states, read from the bundled schema rather than remembered, and so are its eight defaults
-- `barge_min_words` and `interrupt_on_noise` carry no default in the schema, which is why this README does not claim one for them
-- `barge_min_words: 100` and `end_of_speech_timeout: 249` fail validation, one step outside the bound; 99 and 250 pass
-- `energy_level: 52.5` validates, because the schema types it as a number
-- `enable_barge: false` validates, and the schema takes a string or a boolean there
-- a document with the misspelt key `enable_barg` validates, which is why the exact-key check is the guard
-- `ENABLE_BARGE=false`, in any casing or spacing, parses to the boolean; `true` parses to `true`; a listed word stays a string
-- `ENERGY_LEVEL=52.5` parses to a float and `52` to an integer, so the two surfaces render the same document
-- an empty integer setting falls back to the default, while a non-numeric or fractional one raises
-- the TypeScript surface renders the same eleven params, the same six variants and the same parses
-
 ## Limitations
 
-The verifier proves the document, not the conversation. How a given value
-feels on a call is a call to make, and the read-back in this recipe's
-*Run it* is the test.
+The tests behind this recipe cover the document, not the conversation. How a
+given value feels on a call is a call to make, and the read-back in this
+recipe's *Run it* is the test.
 
 The reference types `interrupt_on_noise` as a boolean or a positive integer
 threshold. The bundled 3.0.1 schema takes the boolean only, so an integer
@@ -138,7 +114,6 @@ result, not an `ai.params` key, so it is out of this claim.
 
 ## What to change first
 
-Set `ENABLE_BARGE=false` in `.env` and run the verifier. The expected value no
-longer matches, which is the point. That one setting decides whether
-interruption exists at all, and it has to reach the document as a boolean
-rather than the word.
+Set `ENABLE_BARGE=false` in `.env` and call the agent. That one setting
+decides whether interruption exists at all, and the read-back in *Run it* is
+the quickest way to hear the difference.

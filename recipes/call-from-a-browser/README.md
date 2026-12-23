@@ -50,22 +50,6 @@ cd ../typescript && npm ci && npm start     # a page with #status, #mute, #hangu
 
 Open the page with `?to=+15551234567` to dial a phone number instead.
 
-## Verify it
-
-```bash
-python verify.py          # from the recipe folder, not python/
-```
-
-With the HTTP layer recorded, the verifier asserts both halves:
-
-- `/token` makes one documented POST to `/api/fabric/subscribers/tokens` with
-  the required `reference`, checked against `tools/openapi/rest.json`
-- that route returns only the minted token
-- the TypeScript client fetches its token from the server, connects, and dials
-  with the documented v4 calls
-
-When `typescript/node_modules` is present the client is also type-checked with `tsc`.
-
 ## What to change first
 
 Set `DIAL_DESTINATION` to the address of an AI agent (`route-a-call-to-an-ai-agent`)

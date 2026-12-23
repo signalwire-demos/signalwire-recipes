@@ -59,38 +59,17 @@ tunnel such as ngrok and use that hostname. Point one number at
 at the same URL with `?tenant=harbor`. The trailing slash matters; see
 Limitations.
 
-## Verify it
-
-No network, no account. The verifier drives the agent's own HTTP app with
-FastAPI's test client and fetches the SWML the way the platform does.
-
-```bash
-python verify.py          # from the recipe folder, not python/
-```
-
-It asserts the following.
-
-- a GET without basic auth is refused
-- `?tenant=harbor` and `?tenant=ridgeline` each render their own voice, one `Tenant` section naming their shop, and `global_data` with their key, with the shared `Role` section first
-- an `X-Tenant: harbor` header passes the same voice, section and `global_data` assertion as the query string
-- `?tenant=nobody` passes the default tenant's assertion in full
-- after all of those requests, the deployed agent renders byte-for-byte the document it rendered before the first one
-- a GET on the route without its trailing slash returns `200` with a body of `null`
-
 ## Limitations
 
 SDK 3.0.1 registers the agent's root only as `/front-desk/`. A request to
 `/front-desk` falls through to a catch-all that answers `200 null`. A number
-pointed at the URL without the slash gets no document. The verifier asserts this
-so the trap is on record.
+pointed at the URL without the slash gets no document.
 
 This recipe changes the prompt, the voice and `global_data` per request. You
 register tools on the deployed agent, and every tenant shares them.
 
 ## What to change first
 
-Delete the `agent.add_language(...)` line from the callback and add
-`self.add_language("English", "en-US", TENANTS[DEFAULT_TENANT]["voice"])` to
-`__init__`, then run the verifier. Both tenants now render the same voice and
-Harbor's assertion fails. That is the point: what sits on the deployed agent is
-what every tenant gets.
+Add your own tenants to `TENANTS`. Keep anything that differs per tenant
+inside the callback. A voice added in `__init__` sits on the deployed agent,
+so every tenant would get it.

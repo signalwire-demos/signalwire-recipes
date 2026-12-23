@@ -13,7 +13,7 @@ wherever you keep things, and the platform never sees it.
 
 Two facts carry the claim.
 
-- The vendored REST spec documents the inbound call webhook payload. Its `call`
+- The REST spec documents the inbound call webhook payload. Its `call`
   object requires `from`, "the number/URI that initiated this call", and that
   is what the handler reads.
 - The bundled SWML schema's `hangup` verb takes an optional `reason` whose
@@ -77,28 +77,11 @@ npm start
 Point a number's call handler at `https://user:pass@your-host/swml` and call it
 from a listed number and from another. Edit `BLOCKLIST` for your own.
 
-## Verify it
-
-No network, no account.
-
-```bash
-python verify.py          # from the recipe folder, not python/
-```
-
-The verifier drives the Flask route with payloads shaped like the spec's
-inbound call webhook and asserts the following.
-
-- the sample payload carries every field the spec requires on `call`, and no field the spec does not know
-- a listed number, and the same number in a different format, each get a document of exactly one verb, `hangup` with `reason: decline`, and it validates
-- an allowed number, and a request with no caller id, each get `answer` then `connect` to the destination, and it validates
-- the schema's `hangup.reason` allows exactly `hangup`, `busy` and `decline`, and the recipe's reason is one of them
-- a request without credentials is a 401
-- the TypeScript surface, on a real port, returns the same four documents and the same 401
-
 ## Limitations
 
-The verifier proves the documents, not what a blocked caller hears. What
-`decline` and `busy` sound like on the far end depends on the caller's carrier.
+The tests behind this recipe cover the documents, not what a blocked caller
+hears. What `decline` and `busy` sound like on the far end depends on the
+caller's carrier.
 
 `call.from` is what the network delivered. A caller who withholds their number
 arrives with none, and this recipe connects them; screening anonymous callers
@@ -106,6 +89,5 @@ is a policy you add, not a default.
 
 ## What to change first
 
-Add `"+14155550123"` to `BLOCKLIST` and run the verifier. The allowed caller's
-assertion fails on a `hangup`, which is the point: the list is the whole
-decision, and it is yours.
+Put your own numbers in `BLOCKLIST`. The list is the whole decision: a number
+on it is declined, and every other caller is connected.

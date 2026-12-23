@@ -46,11 +46,10 @@ the field names rather than inventing them. The enum shapes the offer only:
 an out-of-enum value still reaches the handler, which answers `UNKNOWN_FIELD`
 and writes nothing.
 
-`set_global_data` merges top-level keys. Writing `{"details": {"reason": ...}}`
-would replace the whole object and lose the fields already recorded. So the
-handler reads the current object from the request, adds the one field, and
-writes the whole object back. The verifier threads `global_data` between calls
-the way the platform does, applying each action before the next call.
+`set_global_data` merges top-level keys. Writing `{"details": {"reason":
+...}}` would replace the whole object and lose the fields already recorded. So
+the handler reads the current object from the request, adds the one field, and
+writes the whole object back.
 
 `submit_report` also reads `report_id` from `global_data`. Once a report is
 filed, asking again, or a retry of the same call, gets `ALREADY_FILED` with
@@ -86,28 +85,6 @@ Point a number's SWML webhook at `https://<user>:<password>@<your-host>/absence/
 and call it. Give the reason first, then the date, then your name, and ask it
 to submit after each one.
 
-## Verify it
-
-No network, no account.
-
-```bash
-python verify.py          # from the recipe folder, not python/
-```
-
-The verifier renders the document, then runs the handlers in a scrambled
-order, threading `global_data` between calls the way the platform does. It
-asserts the following.
-
-- both tools render; the `field` enum equals the checklist and `submit_report` has no parameters
-- reason first, with stray spaces: the trimmed value is written, and the response names the two fields still needed
-- submit with two fields missing is refused with exactly those two, and writes nothing
-- an optional note, sent as a number, is recorded as text and does not shorten the missing list
-- the date next: one field still needed, and the details object now holds all three
-- an unknown field, the prototype name `constructor`, and an empty value are refused with a typed state and no action
-- the name last: the response says everything required is in; submit then files `ABS-1001` and writes `report_id`
-- a second submit answers `ALREADY_FILED` with the reference, writes nothing, and the report list still holds one
-- the TypeScript surface, through its own `/swaig` route with the documented `argument` shape, gives the same twelve responses and actions
-
 ## Limitations
 
 The report is filed into a list in the process. Your HR system replaces it.
@@ -117,8 +94,8 @@ the call has ended is your system's idempotency key to keep.
 Two `record_detail` calls emitted in one model turn would each read the same
 `global_data`, and the second whole-object write would drop the first field.
 Whether the platform applies one action before the next call in the same turn
-is not something this verifier can prove. The prompt asks for one detail per
-call for that reason.
+is not confirmed here. The prompt asks for one detail per call for that
+reason.
 
 Optional fields are recorded the same way but never block the submit. Whether
 a detail is required is a line in `REQUIRED`, not a prompt sentence.
@@ -129,6 +106,6 @@ surface overrides `onFunctionCall` to unwrap that shape.
 
 ## What to change first
 
-Move `reason` from `REQUIRED` to `OPTIONAL` and run the verifier. The first
-submit still refuses, but for one field, and the expected `MISSING` line no
-longer matches. The checklist is code, and the verifier reads it as code.
+Set the checklist to your own fields by editing `REQUIRED` and `OPTIONAL`.
+Move `reason` to `OPTIONAL`, and `submit_report` no longer refuses when it is
+missing.

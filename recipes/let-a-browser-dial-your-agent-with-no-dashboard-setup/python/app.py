@@ -2,7 +2,7 @@
 
 Three REST calls give a running agent an address a browser can dial, with no
 Dashboard step. `POST /api/fabric/resources/swml_webhooks` creates a resource
-whose `primary_request_url` is the agent's URL; the vendored REST spec
+whose `primary_request_url` is the agent's URL; the REST spec
 requires that one field. `GET /api/fabric/resources/{id}/addresses` lists the
 Fabric addresses the resource got, each with an `id` and a `name`.
 `POST /api/fabric/guests/tokens` mints a guest token whose `allowed_addresses`

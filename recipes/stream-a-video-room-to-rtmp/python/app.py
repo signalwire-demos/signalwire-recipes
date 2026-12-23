@@ -2,7 +2,7 @@
 
 One POST asks the platform to stream a room's session to an RTMP or RTMPS
 server of yours.
-The vendored REST spec (tools/openapi/rest.json) documents
+The REST spec documents
 `POST /api/video/rooms/{id}/streams` with one required field, `url`, described
 as "RTMP or RTMPS URL. This must be the address of a server accepting incoming
 RTMP/RTMPS streams." The response carries the stream's `id`. The spec titles

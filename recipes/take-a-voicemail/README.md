@@ -65,28 +65,11 @@ tunnel such as ngrok and use that hostname. Point a number's SWML webhook at
 `PUBLIC_URL` is where you receive the recording callback; a request bin is
 enough to see the payload.
 
-## Verify it
-
-No network, no account.
-
-```bash
-cd ..                     # back to the recipe folder
-python verify.py
-```
-
-It validates both surfaces against the bundled schema and asserts the following.
-
-- the main section is `answer` then `connect`, to the owner's number with a 20 second timeout
-- `result.case` has exactly `connected` and `failed`; `connected` only hangs up
-- `failed` is `play`, `record`, `play`, `hangup`, with the exact prompt and the exact thanks
-- the `record` equals the expected object: beep, mp3, 120 seconds, 5 seconds of silence, `#`, and a `status_url` on your host
-- the Python and YAML surfaces render the same document
-
 ## Limitations
 
-The verifier proves the document. The recording, its URL and the callback are
-what the platform does on a live call; `record_result` says `success` or
-`failed` there.
+The tests behind this recipe cover the document. The recording, its URL and
+the callback are what the platform does on a live call; `record_result` says
+`success` or `failed` there.
 
 `initial_timeout` is the "time in seconds to wait for the start of speech",
 default four, per the bundled schema. A caller who stays silent that long
@@ -94,8 +77,7 @@ records nothing, and the thanks still plays.
 
 ## What to change first
 
-Change `terminators` to `"*"` and `max_length` to `30` in both surfaces and run
-the verifier. The `record` equality fails. The `record` object in each surface
-defines every setting of the message, and the verifier holds both to one value.
+Record your own greeting, then adjust the `record` settings. `terminators` is
+the key that ends the message, and `max_length` caps how long it can run.
 
 Swap the `record` in the failed branch for a `send_sms` verb carrying a link, and the same document is missed call text-back. The caller who reached no one gets a text instead of a tone. `text-the-caller-during-the-call` shows the verb.

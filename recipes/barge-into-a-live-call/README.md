@@ -59,24 +59,6 @@ python app.py
 Point a supervisor-only number's SWML webhook at
 `https://<user>:<password>@<your-host>/barge/`.
 
-## Verify it
-
-No network, no account:
-
-```bash
-python verify.py          # from the recipe folder, not python/
-```
-
-It renders the SWML and runs the handler, asserting:
-
-- nothing in the document joins a conference; only the handler does
-- the join is unmuted and carries no `coach` key
-- `end_on_exit` is absent, which is its default of false
-- `start_on_enter` is false, so arriving starts nothing
-- `beep` is `onEnter`
-- every allowed floor resolves, and three disallowed rooms are refused
-- two callers who are not supervisors are refused before the room is looked at
-
 ## Limitations
 
 The caller check is caller ID, and caller ID can be spoofed. It is a floor, not

@@ -54,20 +54,6 @@ Point a phone number's SWML webhook at `https://<user>:<password>@<your-host>/ba
 customer is `+15551234567` with PIN `4242`; replace `CUSTOMERS` with your
 system of record.
 
-## Verify it
-
-```bash
-python verify.py          # from the recipe folder, not python/
-```
-
-It renders the SWML and asserts the account tools are `active: false`. It then runs
-the handler three ways:
-
-- a wrong PIN produces no action
-- the right PIN produces a `toggle_functions` action activating exactly the
-  account tools
-- the right PIN from an unknown number produces no action
-
 ## What to change first
 
 Swap the PIN for an OTP: send a code with `send-an-otp-by-sms-with-voice-fallback`

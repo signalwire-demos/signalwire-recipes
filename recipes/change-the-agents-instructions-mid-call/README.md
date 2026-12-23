@@ -13,8 +13,7 @@ summarised into the new context or dropped. The
 [context switch guide](https://signalwire.com/docs/swml/guides/context-switch)
 documents the action and its fields.
 
-The SDK method is `switch_context`; the wire key is `context_switch`. The verifier
-asserts the key and the complete payload.
+The SDK method is `switch_context`; the wire key is `context_switch`.
 
 ## How it works
 
@@ -42,10 +41,9 @@ context. `full_reset` drops the history instead. `start_over` uses it and hands
 back the prompt the call opened with. Both are fields of the documented action
 object.
 
-With `system_prompt` alone the SDK emits the prompt as a bare string. The bundled
-schema documents `context_switch` as an object, so every switch in this recipe
-passes `consolidate` or `full_reset` and gets the object form. The verifier
-shows both shapes.
+With `system_prompt` alone the SDK emits the prompt as a bare string. The
+bundled schema documents `context_switch` as an object, so every switch in
+this recipe passes `consolidate` or `full_reset` and gets the object form.
 
 ## Run it
 
@@ -62,23 +60,6 @@ tunnel such as ngrok and use that hostname. Point a number's SWML webhook at
 refund, then ask about a repair. The billing prompt tells the model not to
 discuss repairs.
 
-## Verify it
-
-No network, no account. The verifier proves the payload, not the live conversation.
-
-```bash
-python verify.py          # from the recipe folder, not python/
-```
-
-It renders and validates the SWML, runs all three handlers, and asserts the
-following.
-
-- each result equals its expected payload exactly: the response text and one `context_switch` object
-- `become_billing` and `become_workshop` carry the new `system_prompt` with `consolidate: true`
-- `start_over` carries `full_reset: true` with the same prompt the rendered document opens with
-- no key at any depth of any result is `SWML`, `transfer` or `connect`
-- `switch_context(system_prompt=...)` on its own emits the bare-string form
-
 ## Limitations
 
 The switch replaces the prompt, not the toolset. Every tool on the agent stays
@@ -93,6 +74,6 @@ handler writes `global_data`.
 
 ## What to change first
 
-Change `consolidate=True` to `full_reset=True` in `become_billing` and run the
-verifier. The payload assertion fails, and on a call the billing specialist
-starts with no memory of what the caller said at the front desk.
+Choose what the specialist remembers. Change `consolidate=True` to
+`full_reset=True` in `become_billing`, and the billing specialist starts with
+no memory of what the caller said at the front desk.

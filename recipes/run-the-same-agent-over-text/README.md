@@ -13,7 +13,7 @@ Each `chat` request then runs one turn: the user's message, the agent's reply,
 and any tool calls made along the way. The prompt, the tools and the post prompt
 are the ones the voice channel uses, because they are the same object.
 
-The vendored REST spec, `tools/openapi/rest.json`, is the authority.
+SignalWire's REST spec is the authority.
 
 - Six methods travel over the one endpoint in a JSON-RPC 2.0 envelope:
   `create_conversation`, `chat`, `end_conversation`, `delete`, `chat_log` and
@@ -90,29 +90,10 @@ npm start serve                  # and, in another terminal, npm start chat
 
 Point a number at the same URL and the phone reaches the same agent.
 
-## Verify it
-
-No network, no account.
-
-```bash
-python verify.py          # from the recipe folder, not python/
-```
-
-The verifier drives the agent's real app with `TestClient`, swaps the SDK's
-HTTP layer for a recorder, and asserts the following.
-
-- the app serves a document that validates, behind basic auth from the environment, and an unauthenticated request is a 401
-- the config URL is the agent's route with a trailing slash on the public host, carrying the basic-auth pair
-- create, two chats, `chat_log`, `summarize`, `end_conversation` and `delete` each POST the documented path as a JSON-RPC 2.0 envelope with a unique request id
-- for every method the params carry the spec's required fields and nothing the spec does not document, and the `role` enum is read from the spec
-- a role outside the enum is refused before any request is sent
-- an error envelope inside a 200 raises with its code, and a summary failure riding the success envelope raises rather than returning an empty string
-- the TypeScript surface serves the same document, builds the same URL, sends the same seven envelopes and refuses the same role
-
 ## Limitations
 
-The verifier proves the envelopes and the document, not the model's replies.
-What the agent says in a turn is live behaviour.
+The tests behind this recipe cover the envelopes and the document, not the
+model's replies. What the agent says in a turn is live behaviour.
 
 The agent has no tools here, so a turn is one model round trip. A tool webhook
 is fetched from your host during the turn, like a call; the URL has to be
@@ -123,7 +104,6 @@ The service limits one request to 30 seconds and answers a slower turn with a
 
 ## What to change first
 
-Add a tool to `FrontDesk` with `define_tool` and run the verifier. The
-document still validates and the envelopes do not change, because the tool
-belongs to the agent and not to the channel. Then send a question the tool
-answers and read the turn's `user_event`.
+Add a tool to `FrontDesk` with `define_tool`. The requests do not change,
+because the tool belongs to the agent and not to the channel. Then send a
+question the tool answers and read the turn's `user_event`.

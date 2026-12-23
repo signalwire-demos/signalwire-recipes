@@ -6,17 +6,18 @@
 
 ## What this demonstrates
 
-The vendored REST spec's `POST /api/fabric/resources/call_flows` requires one
-field, `title`, and takes `relayml`, "The calling SWML document this Call Flow
-should execute". That sentence is the serverless part: the flow executes the
-document, and nothing of yours serves it.
-`POST /api/fabric/resources/{id}/phone_routes` requires `phone_route_id` and
+The REST spec's `POST /api/fabric/resources/call_flows` requires one field,
+`title`, and takes `relayml`, "The calling SWML document this Call Flow should
+execute". That sentence is the serverless part: the flow executes the
+document, and nothing of yours serves it. `POST
+/api/fabric/resources/{id}/phone_routes` requires `phone_route_id` and
 `handler`, an enum of `calling` and `messaging`. Its prose says "incoming
-`calls` or `messages`"; the enum is what the API accepts.
-The document has four top-level verbs. They are `answer`, a `prompt` whose
-schema requires `play` and collects one digit, a `switch` whose schema requires
-`variable` and `case`, and `hangup`. You reach the REST calls as
-`client.fabric.call_flows.create` and `client.fabric.resources.assign_phone_route`.
+`calls` or `messages`"; the enum is what the API accepts. The document has
+four top-level verbs. They are `answer`, a `prompt` whose schema requires
+`play` and collects one digit, a `switch` whose schema requires `variable` and
+`case`, and `hangup`. You reach the REST calls as
+`client.fabric.call_flows.create` and
+`client.fabric.resources.assign_phone_route`.
 
 ## How it works
 
@@ -80,34 +81,11 @@ python app.py point <resource_id> +1XXXXXXXXXX
 There is no server to expose or keep running; the script speaks to the REST API
 and exits, and the platform runs the document. Call the number and press 1.
 
-## Verify it
-
-No network, no account.
-
-```bash
-cd ..                     # back to the recipe folder
-python verify.py
-```
-
-The verifier validates the document and swaps the SDK's HTTP layer for a
-recorder. It asserts the following.
-
-- the document validates and its verbs are `answer`, `prompt`, `switch`, `hangup`
-- the prompt is exactly the menu, one digit and an eight-second initial timeout
-- the switch reads `prompt_value`, connects 1 and 2 to their desks with a 25-second timeout, and defaults to the fallback
-- `add_verb` raises `SchemaValidationError` for a `prompt` with no `play`, and the document keeps its four verbs
-- `deploy` makes one `POST` to the documented call flows path with exactly `title`, that document as `relayml`, and the `flow_data` descriptor
-- `point_number` makes one `GET` of the phone numbers list with exactly `filter_number` and picks the exact match over a near miss
-- it then makes one `POST` to the documented phone routes path with exactly `phone_route_id` and `handler: calling`, and asserts `calling` is in the spec's enum
-- the spec requires exactly `title` on the flow and exactly `phone_route_id` and `handler` on the route
-- the spec says `relayml` and `flow_data` travel together or not at all
-- the spec describes `relayml` as the SWML document the flow should execute
-- the bundled schema requires `play` on `prompt`, and `variable` and `case` on `switch`
-
 ## Limitations
 
-You prove the document and the requests. What the caller hears, and whether a
-desk answers, are the platform's side of a live call.
+The tests behind this recipe cover the document and the requests. What the
+caller hears, and whether a desk answers, are the platform's side of a live
+call.
 
 The spec describes `flow_data` as "Call Flow Builder state, stored as an opaque
 JSON object", and says to send it with `relayml` or send neither. The script
@@ -115,6 +93,5 @@ sends a small descriptor beside the document; the document is the source.
 
 ## What to change first
 
-Add a third desk to `DESKS` under `"3"` and run the verifier. The switch
-assertion fails, because the verifier pins two cases. Add the case there too.
-The same document then deploys with three.
+Add a third desk to `DESKS` under `"3"` and deploy again. The `switch` gets
+one case per desk, so the menu then answers three digits.

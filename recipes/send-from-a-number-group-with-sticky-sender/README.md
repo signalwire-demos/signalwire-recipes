@@ -7,11 +7,11 @@
 ## What this demonstrates
 
 Three documented pieces. `POST /api/relay/rest/number_groups` creates the
-group. The vendored REST spec requires `name` and documents `sticky_sender` as
-a boolean, default false. Its description is "Whether the number group uses the
-same 'From' number for outbound requests to a number, or chooses a random one".
-`POST /api/relay/rest/number_groups/{id}/number_group_memberships` adds a
-member by `phone_number_id`, its one required field. Then the compat create
+group. The REST spec requires `name` and documents `sticky_sender` as a
+boolean, default false. Its description is "Whether the number group uses the
+same 'From' number for outbound requests to a number, or chooses a random
+one". `POST /api/relay/rest/number_groups/{id}/number_group_memberships` adds
+a member by `phone_number_id`, its one required field. Then the compat create
 message takes the group in place of a number.
 https://signalwire.com/docs/compatibility-api/rest/messages/create-message
 describes `MessagingServiceSid` as "The ID of a number group to use when
@@ -68,40 +68,17 @@ accepts one, which makes a group with nothing to choose between. There is no ser
 and exits. Send twice to one recipient and compare the From numbers in the
 messaging log.
 
-## Verify it
-
-No network, no account.
-
-```bash
-cd ..                     # back to the recipe folder
-python verify.py
-```
-
-You swap the SDK's HTTP layer for a recorder. It answers the group create with
-an id, and each number lookup with a near miss followed by the exact number.
-You build a two-number pool and send twice to one recipient, and assert the
-following.
-
-- the group create is one `POST` to the documented path with exactly `name` and `sticky_sender: true`
-- you look up every number before you create the group, one `GET` of the phone numbers list each with exactly `filter_number`
-- each number then costs one `POST` to the documented memberships path
-- that membership body is exactly the id of the exact number, not the near miss the lookup listed first
-- both sends are `POST`s to the documented compat messages path. Each equals one literal body: `To`, its own `Body`, and a `MessagingServiceSid` equal to the group id
-- the spec requires `name` on the group, `phone_number_id` on the membership, and only `To` on the message
-- the spec documents `sticky_sender` as a boolean defaulting to false with the full quoted description
-- `From`'s description in the spec says either it or `MessagingServiceSid` must be provided
-
 ## Limitations
 
-You prove the requests. The pin itself, one From per recipient, is the
-platform's behaviour and shows only in a live messaging log.
+The tests behind this recipe cover the requests. The pin itself, one From per
+recipient, is the platform's behaviour and shows only in a live messaging log.
 
-The vendored compat spec describes `MessagingServiceSid` only as a UUID. The
-sentence naming it as a number group id is from the live reference page linked
-above, fetched on 2026-09-02.
+The compat spec describes `MessagingServiceSid` only as a UUID. The sentence
+naming it as a number group id is from the live reference page linked above,
+fetched on 2026-09-02.
 
 ## What to change first
 
-Pass `sticky_sender=False` in `create_pool` and run the verifier. The exact-body
-assertion fails. The spec's default says why nothing else would: false is what
-you get when you do not ask, and then the platform "chooses a random one".
+Decide whether a customer should always see the same number. With
+`sticky_sender=False`, the spec's default, the platform "chooses a random one"
+for each message.

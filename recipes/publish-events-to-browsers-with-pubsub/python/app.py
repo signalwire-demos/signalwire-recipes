@@ -1,6 +1,6 @@
 """Publish events to browsers with PubSub.
 
-The token is the part your server owns. The vendored REST spec's
+The token is the part your server owns. The REST spec's
 `POST /api/pubsub/tokens` requires `ttl`, "The maximum time, in minutes, for
 which the access token will be valid. Between 1 and 43,200 (30 days)", and
 `channels`, "User-defined channel names. Each channel is an object with `read`

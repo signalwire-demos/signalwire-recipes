@@ -22,9 +22,8 @@ RCS agent sends RCS.
   inbound message. `url` opens a link, in the browser or in a `webview` of
   `full`, `half` or `tall` height.
 
-The authority is the REST spec as published on 2026-12-16, vendored as
-`tools/openapi/rest-2026-12.json`. Neither SDK wraps this path yet, so both
-surfaces post through the client's own HTTP layer.
+The authority is the REST spec as published on 2026-12-16. Neither SDK wraps
+this path yet, so both surfaces post through the client's own HTTP layer.
 
 ## How it works
 
@@ -91,33 +90,13 @@ cp ../.env.example .env          # add your credentials and RCS_AGENT_ID
 npm start card +15551230100
 ```
 
-## Verify it
-
-```bash
-python verify.py          # from the recipe folder, not python/
-```
-
-With the HTTP layer recorded, the verifier asserts:
-
-- the helpers send four POSTs to `/api/messaging/messages`, each with the agent's ID in `from`
-- the text travels in `body`, the card and the carousel in `content`, and no request has both
-- every key sent is a documented property of the spec's RCS request, and `to` and `from` are its required fields
-- the card, the carousel and each action match the schema variant their `type` selects
-- the limits the helpers refuse at equal the spec's: 3072, 200, 2000, 10 cards, 3 actions and the four `webview` values
-- a body of exactly 3072 UTF-16 units is sent, and one emoji more is refused
-- a title, a subtitle, a carousel and its actions exactly at their limits are built
-- thirteen requests send nothing: past a limit, with a card built by hand, or with a phone number or nothing as the agent ID
-- each helper returns the platform's answer
-- the spec lists `rcs` as a message `kind` and `read` as a message status
-- the TypeScript surface sends the same four bodies and refuses the same thirteen requests
-
 ## Limitations
 
-The verifier proves the requests, not the delivery. The platform documents
-three limits. The first two are in
-[Send RCS messages](https://signalwire.com/docs/platform/messaging/rcs/send-messages).
-The third is in
-[Receive RCS messages](https://signalwire.com/docs/platform/messaging/rcs/receive-messages).
+The tests behind this recipe cover the requests, not the delivery. The
+platform documents three limits. The first two are in [Send RCS
+messages](https://signalwire.com/docs/platform/messaging/rcs/send-messages).
+The third is in [Receive RCS
+messages](https://signalwire.com/docs/platform/messaging/rcs/receive-messages).
 
 - An agent sends to US numbers only. Canada and US territories are refused.
 - Until the agent is launched, it reaches only its registered test devices. A send to any other number still answers `queued` and is not delivered.

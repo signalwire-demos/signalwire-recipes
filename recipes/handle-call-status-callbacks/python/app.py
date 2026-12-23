@@ -2,7 +2,7 @@
 
 Ask for the stages you want and SignalWire posts them to your URL as they
 happen, best effort.
-The vendored compat spec documents `StatusCallbackEvent` with "Valid values:
+The compat spec documents `StatusCallbackEvent` with "Valid values:
 initiated, ringing, answered, completed, ringing_forwarded, ringing_queued.
 Defaults to `completed`". This recipe asks for the first four. The spec also
 documents the payload it posts: `CallSid`, `CallStatus`, `SequenceNumber`

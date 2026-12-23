@@ -90,26 +90,6 @@ Call it, answer on the second phone, and say "My internet is down, I'm in
 To host the document at SignalWire instead, paste `swml/agent.yaml` into a SWML
 script. Your server still has to answer `/swaig` and `/events`.
 
-## Verify it
-
-No network, no account.
-
-```bash
-python verify.py          # from the recipe folder, not python/
-```
-
-It asserts the following.
-
-- Python, TypeScript and the hosted YAML produce the same document, with `ai_sidecar` before `connect`
-- the verb matches the published `ai_sidecar` schema, with no field the schema does not name
-- the same object is a valid `calling.ai_sidecar` request for a call in progress
-- a known ZIP code returns the outage, an unknown one returns "No outage reported", and malformed ones ask for it again
-- a request for a tool that was never declared is refused
-- `insight`, `error` and `final` reach the agent's screen; `skip`, `tool_call` and transcription events do not
-- all three routes answer 401 without the right login
-
-What the model says on a real call is outside what this proves.
-
 ## Limitations
 
 A call holds one sidecar. The
@@ -122,7 +102,7 @@ event.
 
 SDK 3.0.1's bundled schema predates `ai_sidecar`, and its `add_verb` checks
 against that schema. Both servers build the document as plain data for that
-reason. The verifier checks it against the December 2026 REST specification.
+reason. It follows the December 2026 REST specification.
 
 The app prints advice to a terminal. Delivering it to the right agent's browser
 is yours to build, keyed on `call_id`.

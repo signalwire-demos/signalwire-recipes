@@ -11,7 +11,7 @@ The wire is modelled on the SDK's own `ChatGateway` (newer than the pinned
 3.0.1): `POST /chat/` with the key in `Authorization: Bearer`, a `method` of
 `start`, `chat`, `log` or `end`, and an `X-Chat-Handle` header on the
 response that minted the handle. Upstream, every method is one JSON-RPC 2.0
-POST to `/api/ai/chat` (the vendored REST spec, `tools/openapi/rest.json`).
+POST to `/api/ai/chat`.
 
 Written against signalwire-sdk 3.0.1 (RestClient) and Flask.
 

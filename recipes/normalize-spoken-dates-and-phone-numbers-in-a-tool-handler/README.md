@@ -85,28 +85,6 @@ npm start
 Point a number's SWML webhook at `https://<user>:<password>@<your-host>/callback/`
 and call it. Say a day and read out a number; the agent reads both back.
 
-## Verify it
-
-No network, no account.
-
-```bash
-python verify.py          # from the recipe folder, not python/
-```
-
-With today pinned to Saturday 5 September 2026 through `TODAY`, the verifier
-renders the document and runs fourteen pairs through the handler. It asserts
-the following.
-
-- one tool on each surface, `date` and `phone` both required, and both descriptions carry the spoken examples
-- "tomorrow", "today", "Tuesday" and "next Tuesday" become the 6th, the 5th, the 8th and the 15th of September, each read back with its weekday
-- "Saturday", said on a Saturday, is the 12th, not today
-- "the fifth of March" and "March 5th" both become `2027-03-05`; "September 30", "9/30" and "the twenty second of September" stay in 2026
-- "February 29th", said in 2026, is `2028-02-29`, the next leap day rather than nothing
-- the same number in seven spellings, spoken and written, one with the leading one, all become `+14155550123` and are read back as grouped words
-- every success writes `callback.date` and `callback.phone` to `global_data` as one action
-- "someday soon" and "February 30" are `UNPARSED_DATE`; a seven digit number is `UNPARSED_PHONE`, each with no action
-- the TypeScript surface, through its own `/swaig` route with the documented `argument` shape, gives the same fourteen results
-
 ## Limitations
 
 The grammar is North American English and one country code. "Next Tuesday"
@@ -129,7 +107,6 @@ surface overrides `onFunctionCall` to unwrap that shape.
 
 ## What to change first
 
-Change `or 7` to `or 0` in the Python weekday arithmetic (`|| 7` in the
-TypeScript) and run the verifier. The "Saturday" row fails, because a Saturday
-now means today rather than a week away. Every other weekday row still passes,
-which shows exactly which rule the change touched.
+Decide what a weekday name means to your callers. On a Saturday, "Saturday"
+means a week away here. Change `or 7` to `or 0` in the Python weekday
+arithmetic (`|| 7` in the TypeScript) and it means today.

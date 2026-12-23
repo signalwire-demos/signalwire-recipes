@@ -7,16 +7,16 @@
 ## What this demonstrates
 
 Three documented pieces. `POST /api/fabric/resources/subscribers` creates the
-person as a resource; the vendored REST spec requires one field, `email`.
-`GET /api/fabric/resources/{id}/addresses` lists the addresses the subscriber
-got, each with a `name` such as `/private/dana` and its `channels`.
-`POST /api/fabric/subscribers/tokens` requires `reference`, "A string that
-uniquely identifies the subscriber. Often it's an email". It answers with
+person as a resource; the REST spec requires one field, `email`. `GET
+/api/fabric/resources/{id}/addresses` lists the addresses the subscriber got,
+each with a `name` such as `/private/dana` and its `channels`. `POST
+/api/fabric/subscribers/tokens` requires `reference`, "A string that uniquely
+identifies the subscriber. Often it's an email". It answers with
 `subscriber_id`, `token` and `refresh_token`. The bundled schema lists a "Call
 Fabric Resource address" among the forms `connect.to` takes. A document that
 connects to the subscriber's address is therefore the document that sends a
-call to them. Whether it rings is the platform's side of a live call.
-You reach the REST calls as `client.fabric.subscribers.create`, `list_addresses`
+call to them. Whether it rings is the platform's side of a live call. You
+reach the REST calls as `client.fabric.subscribers.create`, `list_addresses`
 and `client.fabric.tokens.create_subscriber_token`.
 
 ## How it works
@@ -90,41 +90,18 @@ There is no server to expose here; the script speaks to the REST API and
 exits. Serve the document from any SWML webhook and point the shop's number at
 it. Have the browser register with the token, then call the number.
 
-## Verify it
-
-No network, no account.
-
-```bash
-cd ..                     # back to the recipe folder
-python verify.py
-```
-
-You swap the SDK's HTTP layer for a recorder that answers with a resource, one
-address and one token. You call the helpers and assert the following.
-
-- `create_subscriber` makes one `POST` to the documented subscribers path with exactly `email` and `display_name`
-- it then makes one `GET` of the resource's addresses with no body or query, and returns the address name
-- a subscriber that lists no address fails with a message that names it
-- `browser_token` makes one `POST` to the documented subscriber tokens path with exactly `reference`
-- the spec requires exactly `email` on the subscriber and exactly `reference` on the token, and describes `reference` as what identifies the subscriber
-- the token answers with `subscriber_id`, `token` and `refresh_token`; the address list carries `id`, `name` and `channels`, and the fixture uses only documented fields
-- the document validates, its verbs are `answer`, `play`, `connect`, `hangup`, and `connect` is exactly the address with a 30-second timeout
-- the bundled schema lists a Call Fabric Resource address among the forms `connect.to` takes
-- the browser client builds a `SignalWire` client from a token, calls `client.online` with an `incomingCallHandlers` entry, and answers with `invite.accept` into a root element
-- the client type-checks against the installed `@signalwire/js` when `typescript/node_modules` exists
-
 ## Limitations
 
-You prove the requests, the shapes, the document and that the client compiles
-against the SDK's types. Whether the browser rings, and what happens when
-nobody is registered, are the platform's side of a live call.
+The tests behind this recipe cover the requests, the shapes, the document and
+that the client compiles against the SDK's types. Whether the browser rings,
+and what happens when nobody is registered, are the platform's side of a live
+call.
 
 A subscriber token is a credential for that person. Mint it on your server
 after your own sign-in and hand it over HTTPS.
 
 ## What to change first
 
-Change `ring` to connect to `EMAIL` instead of the address and run the
-verifier. `add_verb` raises `SchemaValidationError` while the document is being
-built, before any assertion runs. The schema's forms for `connect.to` are a
-number, a SIP URI, a Fabric address or a queue, and an email is none of them.
+Change `EMAIL` to your own user. Keep `ring` connecting to the address rather
+than the email. `connect.to` takes a number, a SIP URI, a Fabric address or a
+queue.

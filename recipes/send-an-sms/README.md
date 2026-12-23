@@ -32,23 +32,11 @@ namespace in 3.0.x; the Compatibility endpoint is the supported REST path.
 ```bash
 cd python
 pip install -r requirements.txt
+cp ../.env.example .env          # then edit .env: credentials, phone number, PUBLIC_URL
 python app.py
 # in another shell, once PUBLIC_URL is reachable from SignalWire:
 python -c "import app; print(app.send('+15552223333', 'Your table is ready.'))"
 ```
-
-## Verify it
-
-No network, no account:
-
-```bash
-python verify.py          # from the recipe folder, not python/
-```
-
-It swaps the REST client's HTTP layer for a recorder, then checks the POST path and
-fields against `tools/openapi/compat.json`. It drives the status webhook with
-duplicate and non-terminal callbacks, and asserts the side effect fires exactly once
-per terminal status.
 
 ## Limitations
 

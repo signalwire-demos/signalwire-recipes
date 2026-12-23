@@ -73,28 +73,6 @@ move your repair to Thursday.
 If you already have an MCP server, set `MCP_URL` to it and skip
 `mcp_server.py`.
 
-## Verify it
-
-No network, no account.
-
-```bash
-python verify.py          # from the recipe folder, not python/
-```
-
-Three call requests go to the agent in a row. The verifier then does SignalWire's
-part: it uses the headers from each document on the example server.
-
-It asserts the following.
-
-- each document holds one server entry, with that call's number and no earlier caller's
-- the agent declares no tool, and the prompt contains neither the token nor a number
-- the first caller lists and moves their own booking
-- the second caller, and one who withholds their number, cannot move it
-- a wrong or missing token gets a 401, a web page a 403, an unsupported revision a 400
-
-It does not test how SignalWire connects. That comes from the
-[SWAIG reference](https://signalwire.com/docs/swml/reference/calling/ai/swaig).
-
 ## Limitations
 
 The token is written into the SWML, so it is visible to anyone who can read your
@@ -104,9 +82,8 @@ Caller ID can be forged. A header the model cannot change stops the model from
 being talked into the wrong record. It does not prove who is on the phone, so
 verify the caller before you expose anything private.
 
-SDK 3.0.1's bundled schema predates `mcp_servers`. The verifier validates the
-rest of the document against that schema and checks the entry against the
-December 2026 REST specification.
+SDK 3.0.1's bundled schema predates `mcp_servers`. The entry here follows the
+December 2026 REST specification instead.
 
 The example server keeps its bookings in memory and answers the MCP revisions
 that begin with an `initialize` handshake.

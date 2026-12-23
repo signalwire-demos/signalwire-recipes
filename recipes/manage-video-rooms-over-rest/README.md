@@ -7,8 +7,8 @@
 ## What this demonstrates
 
 `create-a-video-room-and-join-from-the-browser` makes one room and joins it.
-This recipe is the rest of a room's life. The vendored REST spec,
-`tools/openapi/rest.json`, is the authority.
+This recipe is the rest of a room's life. SignalWire's REST spec is the
+authority.
 
 - `POST /api/fabric/resources/conference_rooms` requires `name` and
   `enable_room_previews`. `max_members` is 0 to 300. `join_from` and
@@ -79,31 +79,14 @@ cd typescript && npm ci && cp ../.env.example .env
 npm start create standup-0900 12 2026-11-03T08:50:00Z 2026-11-03T09:30:00Z
 ```
 
-## Verify it
-
-```bash
-python verify.py          # from the recipe folder, not python/
-```
-
-With the HTTP layer recorded, the verifier asserts:
-
-- the helpers make the nine documented requests in order: POST, GET the collection, GET one, GET its addresses, GET then PUT twice, DELETE
-- the create body is exactly `name`, `display_name`, `enable_room_previews`, the cap and the three times, and every key is documented
-- the spec requires `name` and `enable_room_previews` on a create, and the three times are `date-time` fields
-- the bounds the helpers refuse at equal the spec's `minimum` and `maximum` for `max_members` and `remove_after_seconds_elapsed`
-- the PUT carries the two fields the spec requires on every update, read back from the room, plus the change
-- the read schema lets `sync_audio_video` be null and the update schema does not, and a room read back with it null is updated with `false`
-- a cap above the maximum raises before any request
-- the TypeScript surface sends the same nine requests with the same bodies, reads the `204`, and refuses the same cap
-
 ## Limitations
 
-The verifier proves the requests, not the room. The spec says joining before
-`join_from` "will result in failure to join"; what a browser sees at that
-moment is live behaviour. What happens to participants when a room is deleted
-while they are in it is not documented, so use `remove_at` to end a session.
-Who was in a room and when is the room sessions API, `/api/video/room_sessions`,
-which this recipe does not touch.
+The tests behind this recipe cover the requests, not the room. The spec says
+joining before `join_from` "will result in failure to join"; what a browser
+sees at that moment is live behaviour. What happens to participants when a
+room is deleted while they are in it is not documented, so use `remove_at` to
+end a session. Who was in a room and when is the room sessions API,
+`/api/video/room_sessions`, which this recipe does not touch.
 
 ## What to change first
 

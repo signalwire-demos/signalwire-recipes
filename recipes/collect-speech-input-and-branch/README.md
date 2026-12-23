@@ -65,24 +65,6 @@ python app.py
 Point a phone number's SWML webhook at `https://<your-host>/menu`. The SWML
 surface can be pasted into a hosted SWML Script instead.
 
-## Verify it
-
-No network, no account:
-
-```bash
-python verify.py          # from the recipe folder, not python/
-```
-
-Both surfaces validate against the SWML schema. The verifier asserts:
-
-- the verbs open `answer`, `prompt`, `switch`, and no section contains an `ai`
-  verb
-- the prompt sets speech parameters and no digit parameters
-- the switch reads `prompt_value`, not `prompt_result`
-- every case and the default target a section that exists
-- every hint given to the recogniser is a phrase the switch can act on
-- two phrases share the billing destination, and three destinations remain
-
 ## Limitations
 
 The vocabulary is fixed. A caller who says "I need to pay my invoice" matches nothing

@@ -53,23 +53,6 @@ cd ../typescript && npm ci && npm start     # serve index.ts with a page that ha
 
 Proxy `/token` from the page to the Flask app (or serve both from one origin).
 
-## Verify it
-
-```bash
-python verify.py          # from the recipe folder, not python/
-```
-
-With the HTTP layer recorded, the two routes must make the documented
-`conference_rooms` and `guests/tokens` requests, checked against
-`tools/openapi/rest.json`. The verifier also asserts:
-
-- the required `enable_room_previews` is present
-- the token's `allowed_addresses` is exactly the room's address
-- the project token never appears in the response
-- the TypeScript client connects and dials with the documented calls
-
-When `typescript/node_modules` is present the client is also type-checked with `tsc`.
-
 ## What to change first
 
 Mint the token with an `expire_at` a few minutes out, and turn `record_on_start`

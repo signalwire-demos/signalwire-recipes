@@ -82,32 +82,12 @@ npm start point <resource_id> +15551230000
 Your endpoint has to answer a POST of `{"phone": "+1..."}` with JSON carrying a
 `tier`. Call the number from a phone your CRM knows.
 
-## Verify it
-
-No network, no account.
-
-```bash
-python verify.py          # from the recipe folder, not python/
-```
-
-The verifier builds the document and drives the REST calls through a recorder.
-It asserts the following.
-
-- the document validates and its verbs are `answer`, `request`, `cond`, `hangup`, in that order
-- the `request` carries the CRM URL, the bearer header, `{"phone": "%{call.from}"}`, `save_variables` true and both timeouts
-- the `cond` is a `when` on `request_result` whose `then` is the `switch` on `request_response.tier` with a case per desk and a default, and an `else` that plays the apology and still connects
-- the schema requires `url` and `method` on `request`, `when` and `then` on a cond branch, `else` on the last, and `variable` and `case` on `switch`; its variable pattern accepts `${...}` and `%{...}`
-- `save_variables` is described as storing the parsed JSON, and both timeouts default to `0`
-- `add_verb` returns `False` for the list-shaped `cond` and raises for a `request` with no `url`, leaving the document unchanged
-- the flow is created with `title`, the document as `relayml` and its paired `flow_data`, then the number is looked up by exact match and bound with `handler: calling`, all three documented against the vendored spec
-- the TypeScript surface builds the same document and sends the same three requests
-
 ## Limitations
 
-The verifier proves the document and the requests. Whether the platform
-substitutes `%{call.from}` into the body and resolves
+The tests behind this recipe cover the document and the requests. Whether the
+platform substitutes `%{call.from}` into the body and resolves
 `request_response.tier` at runtime is live behaviour, described in the request
-reference and not asserted here.
+reference and not confirmed here.
 
 Your endpoint is in the call path even though your call server is not. Its
 latency is the caller's silence, which is what the two timeouts bound.
@@ -117,7 +97,6 @@ in the call makes a second `request`; each one overwrites `request_response`.
 
 ## What to change first
 
-Delete `save_variables` and run the verifier. The document still validates,
-because the field is optional, and the assertion fails. On a real call the
-`switch` would find no `request_response.tier` and take its default, so every
-caller reaches the main line and nothing errors.
+Point the `request` at your own CRM and keep `save_variables`. The field is
+optional, so nothing errors without it. The `switch` then finds no
+`request_response.tier`, and every caller reaches the main line.

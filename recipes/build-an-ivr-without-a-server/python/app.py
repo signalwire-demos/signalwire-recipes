@@ -1,6 +1,6 @@
 """Build an IVR without a server.
 
-A call flow is a SWML document you hand to the platform. The vendored REST
+A call flow is a SWML document you hand to the platform. The REST
 spec describes `relayml` as "The calling SWML document this Call Flow should
 execute", so no server of yours serves it. `POST /api/fabric/resources/call_flows`
 requires a `title`. The response is a Fabric resource with an `id`.
